@@ -1,0 +1,1843 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WINE MASTERCLASS | Module 1: The Genesis</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Mrs Saint Delafield for Signature, Shippori Mincho for Body, Zen Kaku Gothic New for UI -->
+    <link href="https://fonts.googleapis.com/css2?family=Mrs+Saint+Delafield&family=Shippori+Mincho:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --color-bg: #F9F8F4; /* 羊皮紙のようなオフホワイト */
+            --color-text: #2C2C2C; /* 墨色 */
+            --color-accent-red: #800020; /* ブルゴーニュ・レッド */
+            --color-accent-gold: #C5A059; /* シャンパン・ゴールド */
+            --color-bg-dark: #1A1A1A;
+            --font-serif: 'Shippori Mincho', serif;
+            --font-sans: 'Zen Kaku Gothic New', sans-serif;
+            --font-script: 'Mrs Saint Delafield', cursive;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            font-family: var(--font-serif);
+            line-height: 2.0;
+            font-size: 16px;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4 {
+            font-weight: 700;
+            letter-spacing: 0.05em;
+        }
+
+        p {
+            margin-bottom: 1.5rem;
+            text-align: justify;
+        }
+
+        /* --- Utility Classes --- */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .text-sans { font-family: var(--font-sans); }
+        .text-center { text-align: center; }
+        .text-accent { color: var(--color-accent-red); }
+        .text-gold { color: var(--color-accent-gold); }
+        .bold { font-weight: 700; }
+        .italic { font-style: italic; }
+
+        /* Term Link Style for Popups */
+        .term-link {
+            color: var(--color-accent-red);
+            border-bottom: 1px dotted var(--color-accent-red);
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .term-link:hover {
+            background-color: rgba(128, 0, 32, 0.1);
+        }
+
+        /* Audio Control Button Style */
+        .audio-control-btn {
+            background: transparent;
+            border: 1px solid var(--color-accent-gold);
+            color: var(--color-accent-gold);
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            margin-left: 10px;
+            transition: all 0.2s;
+            font-family: var(--font-sans);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .audio-control-btn:hover {
+            background: var(--color-accent-gold);
+            color: white;
+            transform: translateY(-1px);
+        }
+        .audio-control-btn:active {
+            transform: translateY(0);
+        }
+
+        /* --- Progress Bar --- */
+        #progress-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+        #progress-bar {
+            height: 100%;
+            background: var(--color-accent-red);
+            width: 0%;
+            transition: width 0.2s;
+        }
+
+        /* --- Navigation --- */
+        nav {
+            position: fixed;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 60px;
+            z-index: 900;
+            display: none; /* Mobile hidden */
+        }
+        @media (min-width: 1200px) {
+            nav { display: block; }
+        }
+        .nav-dots {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        .nav-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 1px solid var(--color-accent-red);
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+        .nav-dot:hover, .nav-dot.active {
+            background: var(--color-accent-red);
+        }
+        .nav-dot::after {
+            content: attr(data-label);
+            position: absolute;
+            left: 25px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-family: var(--font-sans);
+            font-size: 10px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            color: var(--color-accent-red);
+        }
+        .nav-dot:hover::after { opacity: 1; }
+
+        /* --- Hero Section --- */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1506377247377-2a5b3b417ebb?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80');
+            background-size: cover;
+            background-position: center;
+            color: #fff;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.9);
+        }
+        .hero h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            margin-bottom: 1rem;
+            border-bottom: 2px solid var(--color-accent-gold);
+            padding-bottom: 0.5rem;
+            text-align: center;
+        }
+        .hero p {
+            font-family: var(--font-sans);
+            font-size: clamp(0.9rem, 2vw, 1.2rem);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        /* --- Signature Logo Style --- */
+        .brand-logo {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 1.5rem 2rem;
+            border-top: 1px solid var(--color-accent-gold);
+            border-bottom: 1px solid var(--color-accent-gold);
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(4px);
+            max-width: 90vw;
+            width: fit-content;
+            box-sizing: border-box;
+        }
+        .logo-instructor {
+            display: block;
+            font-family: var(--font-script);
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            color: var(--color-accent-gold);
+            line-height: 1;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+            transform: rotate(-3deg);
+        }
+        .logo-title {
+            display: block;
+            font-family: var(--font-serif);
+            font-size: clamp(1rem, 3vw, 1.5rem);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: white;
+            margin-top: 0.5rem;
+            white-space: nowrap;
+        }
+        @media (max-width: 480px) {
+            .logo-title { white-space: normal; }
+        }
+        
+        .scroll-indicator {
+            position: absolute;
+            bottom: 30px;
+            animation: bounce 2s infinite;
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-10px);}
+            60% {transform: translateY(-5px);}
+        }
+
+        /* --- Sections General --- */
+        section {
+            padding: 100px 0;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        .section-title {
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 3rem;
+            color: var(--color-accent-red);
+        }
+        .section-subtitle {
+            font-family: var(--font-sans);
+            text-align: center;
+            color: #666;
+            margin-top: -2.5rem;
+            margin-bottom: 4rem;
+            letter-spacing: 0.1em;
+            font-size: 0.9rem;
+        }
+
+        /* --- Zone 1: History (Timeline) --- */
+        .timeline {
+            position: relative;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .timeline::after {
+            content: '';
+            position: absolute;
+            width: 2px;
+            background-color: var(--color-accent-red);
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            margin-left: -1px;
+        }
+        .timeline-item {
+            padding: 10px 40px;
+            position: relative;
+            background-color: inherit;
+            width: 50%;
+        }
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            right: -8px;
+            background-color: var(--color-bg);
+            border: 2px solid var(--color-accent-gold);
+            top: 25px;
+            border-radius: 50%;
+            z-index: 1;
+        }
+        .left { left: 0; }
+        .right { left: 50%; }
+        .left::after { right: -8px; }
+        .right::after { left: -8px; }
+        
+        .content-box {
+            padding: 20px 30px;
+            background-color: white;
+            position: relative;
+            border-radius: 4px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border-left: 3px solid var(--color-accent-red);
+        }
+
+        @media screen and (max-width: 768px) {
+            .timeline::after { left: 20px; }
+            .timeline-item { width: 100%; padding-left: 50px; padding-right: 0; }
+            .timeline-item.right { left: 0; }
+            .timeline-item.left::after, .timeline-item.right::after { left: 11px; right: auto; }
+            .content-box { font-size: 0.95rem; }
+        }
+
+        /* --- Zone 2: Terroir (Cards) --- */
+        .terroir-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+        .terroir-card {
+            background: white;
+            padding: 30px;
+            text-align: center;
+            border: 1px solid #ddd;
+            transition: transform 0.3s;
+        }
+        .terroir-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--color-accent-gold);
+        }
+        .terroir-icon {
+            font-size: 3rem;
+            color: var(--color-accent-red);
+            margin-bottom: 20px;
+        }
+
+        /* --- Zone 3: Ampelography (The Matrix) --- */
+        .grape-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        .grape-tab-btn {
+            padding: 10px 30px;
+            border: 1px solid var(--color-accent-red);
+            background: transparent;
+            color: var(--color-accent-red);
+            font-family: var(--font-sans);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .grape-tab-btn.active, .grape-tab-btn:hover {
+            background: var(--color-accent-red);
+            color: white;
+        }
+
+        .grape-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 20px;
+        }
+
+        .grape-mini-card {
+            background: white;
+            padding: 20px;
+            border: 1px solid #eee;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        .grape-mini-card:hover {
+            border-color: var(--color-accent-red);
+            background-color: #fff5f5;
+        }
+        .grape-mini-card h4 {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+        .grape-mini-card span {
+            font-size: 0.8rem;
+            color: #888;
+            font-family: var(--font-sans);
+        }
+
+        /* Detail View (MODAL) */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 2000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            width: 100%;
+            max-width: 900px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid var(--color-accent-gold);
+            padding: 40px;
+            border-radius: 8px;
+            position: relative;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .grape-detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+        }
+        .grape-detail-body {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+        @media (max-width: 768px) {
+            .grape-detail-body { grid-template-columns: 1fr; }
+            .modal-content { padding: 20px; }
+        }
+        
+        .stat-bar {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            font-family: var(--font-sans);
+            font-size: 0.85rem;
+        }
+        .stat-label { width: 90px; }
+        .stat-track { flex-grow: 1; height: 6px; background: #eee; border-radius: 3px; overflow: hidden; }
+        .stat-fill { height: 100%; background: var(--color-accent-red); width: 0%; transition: width 1s; }
+
+        /* --- Zone 4: Alchemy --- */
+        .alchemy-section {
+            margin-bottom: 60px;
+            padding: 30px;
+            background: white;
+            border-radius: 4px;
+            border-left: 4px solid var(--color-accent-red);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+        }
+        .alchemy-title {
+            font-size: 1.5rem;
+            color: var(--color-accent-red);
+            margin-bottom: 20px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+        .alchemy-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+        }
+        .tech-box {
+            background: #fafafa;
+            padding: 20px;
+            border-radius: 4px;
+        }
+        .tech-box h5 {
+            color: var(--color-accent-gold);
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
+        /* --- Zone 5: Glassware --- */
+        .glass-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+        .glass-card {
+            text-align: center;
+            padding: 20px;
+            background: white;
+            border: 1px solid #eee;
+        }
+        .glass-parts {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            margin-top: 30px;
+            gap: 20px;
+        }
+        .part-item {
+            text-align: center;
+            width: 100px;
+        }
+        .part-icon {
+            font-size: 2rem;
+            color: var(--color-accent-gold);
+            margin-bottom: 10px;
+        }
+
+        /* --- Zone 6: Game --- */
+        .game-container {
+            background: white;
+            color: var(--color-text);
+            padding: 40px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #ddd;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+        .game-screen {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .clue-box {
+            background: #f9f9f9;
+            padding: 20px;
+            margin: 20px 0;
+            font-family: var(--font-sans);
+            font-size: 1.1rem;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid #eee;
+        }
+        .game-options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+        .game-btn {
+            background: white;
+            border: 1px solid #ccc;
+            color: var(--color-text);
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: var(--font-sans);
+            text-align: left;
+            padding-left: 20px;
+        }
+        .game-btn:hover {
+            background: var(--color-accent-red);
+            color: white;
+            border-color: var(--color-accent-red);
+        }
+
+        /* Feedback/Info Modal - Scrollable */
+        #quiz-feedback-modal, #term-modal {
+            display: none;
+            position: fixed;
+            top: 0; 
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 3000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .feedback-content, .info-content {
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s ease-out;
+            position: relative;
+            max-height: 80vh; /* Allow scrolling for long content */
+            overflow-y: auto;
+        }
+        .feedback-title {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        .feedback-text, .info-text {
+            font-size: 1rem;
+            margin-bottom: 30px;
+            font-family: var(--font-sans);
+            text-align: left;
+            line-height: 1.8;
+        }
+        .next-btn, .close-btn {
+            background: var(--color-accent-red);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-family: var(--font-sans);
+            transition: background 0.2s;
+        }
+        .next-btn:hover, .close-btn:hover {
+            background: #600018;
+        }
+        .modal-close-icon {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #888;
+        }
+
+        /* --- Footer --- */
+        footer {
+            background-color: var(--color-bg-dark);
+            color: #888;
+            padding: 60px 0;
+            text-align: center;
+            font-family: var(--font-sans);
+        }
+        .signature {
+            font-family: var(--font-script);
+            font-size: 2rem;
+            color: var(--color-accent-gold);
+            margin-top: 20px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Progress Bar -->
+    <div id="progress-container">
+        <div id="progress-bar"></div>
+    </div>
+
+    <!-- Navigation Dots -->
+    <nav>
+        <div class="nav-dots">
+            <button class="nav-dot" onclick="scrollToSection('hero')" data-label="Top"></button>
+            <button class="nav-dot" onclick="scrollToSection('intro')" data-label="Introduction"></button>
+            <button class="nav-dot" onclick="scrollToSection('history')" data-label="History"></button>
+            <button class="nav-dot" onclick="scrollToSection('terroir')" data-label="Terroir"></button>
+            <button class="nav-dot" onclick="scrollToSection('ampelography')" data-label="The 20 Grapes"></button>
+            <button class="nav-dot" onclick="scrollToSection('alchemy')" data-label="Enology"></button>
+            <button class="nav-dot" onclick="scrollToSection('glassware')" data-label="The Vessel"></button>
+            <button class="nav-dot" onclick="scrollToSection('game')" data-label="Final Exam"></button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header id="hero" class="hero">
+        <div class="brand-logo">
+            <span class="logo-instructor">Tsuyoshi Satomi</span>
+            <span class="logo-title">WINE MASTERCLASS</span>
+        </div>
+        <h1>Module 1: The Genesis</h1>
+        <p>天地創造、あるいはブドウの履歴書</p>
+        <div class="scroll-indicator">
+            <i class="fa-solid fa-chevron-down"></i>
+        </div>
+    </header>
+
+    <!-- Zone 0: Intro -->
+    <section id="intro">
+        <div class="container">
+            <h2 class="section-title">Introduction</h2>
+            <p class="section-subtitle">PHILOSOPHY & ORIENTATION</p>
+            
+            <p><span class="text-accent bold" style="font-size: 1.5em;">B</span>onjour, Mon Ami（ボンジュール、我が友よ）。</p>
+            <p>なぜ、我々はワインを学ぶのでしょうか？ 単に美味しく酔うため？ ノン、ノン。Mon Ami、それは違います。もしそうなら、深く思考する必要はありませんからね。</p>
+            <p>ワインを「教養」として、あるいは「ビジネスの武器」、さらには「芸術」として捉えるならば、その背後にある論理と歴史、すなわち「秩序（Order）」と「方法（Method）」を理解しなければなりません。</p>
+            <p>このModule 1は、ワインという巨大な建築物の「基礎工事」にあたります。歴史、地質、植物学、そして化学。これらを無視して、ヴィンテージの良し悪しを語ることは、レンガなしで家を建てるようなものです。ここには「真実」のみが記されています。さあ、始めましょう。</p>
+        </div>
+    </section>
+
+    <!-- Zone 1: History -->
+    <section id="history" style="background-color: #fff;">
+        <div class="container">
+            <h2 class="section-title">The Anthropology</h2>
+            <p class="section-subtitle">8,000 YEARS OF FERMENTATION</p>
+
+            <div class="timeline">
+                <div class="timeline-item left">
+                    <div class="content-box">
+                        <h3 class="text-accent">8,000 BC: Georgia</h3>
+                        <p class="text-sans" style="font-size: 0.9em;">ワイン造りの起源。コーカサス山脈の麓（現在のジョージア）で、素焼きの壺「クヴェヴリ」を用いた醸造痕跡が発見されている。人類は、定住と同時にワインと出会った。</p>
+                    </div>
+                </div>
+                <div class="timeline-item right">
+                    <div class="content-box">
+                        <h3 class="text-accent">3,000 BC: Egypt & Mesopotamia</h3>
+                        <p class="text-sans" style="font-size: 0.9em;">ワインは王侯貴族の飲み物であり、宗教儀式の聖なる液体となる。エジプトの壁画には、ブドウ栽培と圧搾の様子が鮮明に描かれている。</p>
+                    </div>
+                </div>
+                <div class="timeline-item left">
+                    <div class="content-box">
+                        <h3 class="text-accent">100 BC - 300 AD: The Roman Empire</h3>
+                        <p class="text-sans" style="font-size: 0.9em;">決定的な拡散。ローマ軍は兵士の士気向上と水の殺菌目的でワインを携行し、占領地（現在のフランス、ドイツ、スペイン）全土にブドウ畑を開拓した。現代の銘醸地の基礎はこの時代に作られた。</p>
+                    </div>
+                </div>
+                <div class="timeline-item right">
+                    <div class="content-box">
+                        <h3 class="text-accent">1863 AD: The Phylloxera Crisis</h3>
+                        <p class="text-sans" style="font-size: 0.9em;">アメリカ大陸から持ち込まれた害虫「フィロキセラ」により、ヨーロッパのブドウ畑は壊滅。解決策は「アメリカ系台木への接ぎ木（Grafting）」のみだった。これにより、純粋なヨーロッパ自根の樹はほぼ絶滅した。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Zone 2: Terroir -->
+    <section id="terroir">
+        <div class="container">
+            <h2 class="section-title">The Terroir Mechanics</h2>
+            <p class="section-subtitle">GEOLOGY & VITICULTURE</p>
+            
+            <p class="text-center">「ワインは土地の味である」と言われますが、それは詩的な表現ではなく、科学的事実です。<br>土壌の物理的構造が、根への水分供給と温度を決定付けます。</p>
+
+            <div class="terroir-grid">
+                <div class="terroir-card">
+                    <i class="fa-solid fa-mountain terroir-icon"></i>
+                    <h3>Limestone (石灰岩)</h3>
+                    <p class="text-sans" style="font-size: 0.9rem; margin-top: 15px;">
+                        <span class="bold">代表産地:</span> 
+                        <span class="term-link" onclick="showTerm('Champagne', 'フランス最北のスパークリングワイン産地。冷涼な気候と白亜質（石灰質）土壌が特徴。', 'fr-FR')">Champagne</span>, 
+                        <span class="term-link" onclick="showTerm('Burgundy (Bourgogne)', '「テロワール」の概念が生まれた聖地。ピノ・ノワールとシャルドネの最高峰。', 'en-US')">Burgundy</span>, 
+                        <span class="term-link" onclick="showTerm('Loire', 'フランス最長のロワール川流域。多様な土壌と品種が存在する「フランスの庭」。', 'fr-FR')">Loire</span>
+                        <br>
+                        <span class="bold">特性:</span> アルカリ性で保水性に優れる。<br>
+                        <span class="bold">ワインへの影響:</span> 鋭い酸、ミネラル感、エレガンスを与える。「貴族的な土壌」。
+                    </p>
+                </div>
+                <div class="terroir-card">
+                    <i class="fa-solid fa-layer-group terroir-icon"></i>
+                    <h3>Clay (粘土)</h3>
+                    <p class="text-sans" style="font-size: 0.9rem; margin-top: 15px;">
+                        <span class="bold">代表産地:</span> 
+                        <span class="term-link" onclick="showTerm('Pomerol', 'ボルドー右岸の銘醸地。粘土質土壌から最高級のメルローを生む。', 'fr-FR')">Pomerol</span> (<span class="term-link" onclick="showTerm('Bordeaux', '世界最大の高級ワイン産地。ジロンド川を挟んで左岸と右岸に分かれる。', 'fr-FR')">Bordeaux</span>), 
+                        <span class="term-link" onclick="showTerm('Barossa', 'オーストラリアを代表する産地。シラーズの古木が多く存在する。', 'en-GB')">Barossa</span>
+                        <br>
+                        <span class="bold">特性:</span> 冷たく、水分を強く保持する。<br>
+                        <span class="bold">ワインへの影響:</span> メルローと相性が良い。重厚なボディ、力強さ、丸みを生む。
+                    </p>
+                </div>
+                <div class="terroir-card">
+                    <i class="fa-solid fa-gem terroir-icon"></i>
+                    <h3>Granite (花崗岩)</h3>
+                    <p class="text-sans" style="font-size: 0.9rem; margin-top: 15px;">
+                        <span class="bold">代表産地:</span> 
+                        <span class="term-link" onclick="showTerm('Northern Rhône', 'フランス・ローヌ川北部。急斜面の花崗岩土壌から偉大なシラーが生まれる。', 'en-US')">Northern Rhône</span>, 
+                        <span class="term-link" onclick="showTerm('Beaujolais', 'ブルゴーニュ南端。花崗岩土壌とガメイ種の相性が抜群。', 'fr-FR')">Beaujolais</span>
+                        <br>
+                        <span class="bold">特性:</span> 酸性で水はけが良い。温まりやすい。<br>
+                        <span class="bold">ワインへの影響:</span> シラーやガメイに最適。アロマティックで、骨格のしっかりしたワインになる。
+                    </p>
+                </div>
+                <div class="terroir-card">
+                    <i class="fa-solid fa-sheet-plastic terroir-icon"></i>
+                    <h3>Slate / Schist (粘板岩)</h3>
+                    <p class="text-sans" style="font-size: 0.9rem; margin-top: 15px;">
+                        <span class="bold">代表産地:</span> 
+                        <span class="term-link" onclick="showTerm('Mosel', 'ドイツの急斜面産地。粘板岩土壌がリースリングに鋭い酸とミネラルを与える。', 'de-DE')">Mosel</span> (Ger), 
+                        <span class="term-link" onclick="showTerm('Douro', 'ポルトガル。ポートワインの産地であり、スティルワインも評価が高い。', 'pt-PT')">Douro</span>, 
+                        <span class="term-link" onclick="showTerm('Priorat', 'スペイン・カタルーニャ州。リコレリャ（粘板岩）土壌から凝縮した赤ワインを産する。', 'es-ES')">Priorat</span>
+                        <br>
+                        <span class="bold">特性:</span> 水はけが良く、日中の熱を蓄熱する。<br>
+                        <span class="bold">ワインへの影響:</span> リースリングに最適。鋭利なミネラル感と引き締まった構造を与える。
+                    </p>
+                </div>
+                <div class="terroir-card">
+                    <i class="fa-solid fa-cubes-stacked terroir-icon"></i>
+                    <h3>Gravel (砂利)</h3>
+                    <p class="text-sans" style="font-size: 0.9rem; margin-top: 15px;">
+                        <span class="bold">代表産地:</span> 
+                        <span class="term-link" onclick="showTerm('Graves', 'ボルドー左岸。砂利質土壌が特徴で、赤・白ともに名品を生む。', 'fr-FR')">Graves</span> / 
+                        <span class="term-link" onclick="showTerm('Médoc', 'ボルドー左岸の主要地区。カベルネ・ソーヴィニヨンの聖地。', 'fr-FR')">Médoc</span> (Bordeaux)
+                        <br>
+                        <span class="bold">特性:</span> 排水性が極めて高く、保温性が高い。<br>
+                        <span class="bold">ワインへの影響:</span> カベルネ・ソーヴィニヨンの成熟を助ける。力強い骨格とタンニンを生む。
+                    </p>
+                </div>
+                <div class="terroir-card">
+                    <i class="fa-solid fa-fire terroir-icon"></i>
+                    <h3>Volcanic (火山性土壌)</h3>
+                    <p class="text-sans" style="font-size: 0.9rem; margin-top: 15px;">
+                        <span class="bold">代表産地:</span> 
+                        <span class="term-link" onclick="showTerm('Etna', 'イタリア・シチリア島の活火山。標高が高く冷涼で、エレガントなワインを生む。', 'it-IT')">Etna</span> (<span class="term-link" onclick="showTerm('Sicily', '地中海最大の島。多様な気候と固有品種を持つ。', 'en-US')">Sicily</span>), 
+                        <span class="term-link" onclick="showTerm('Santorini', 'ギリシャの火山島。アシルティコ種から酸の高い白ワインが造られる。', 'en-US')">Santorini</span>
+                        <br>
+                        <span class="bold">特性:</span> 多孔質で水はけが良い。ミネラル豊富。<br>
+                        <span class="bold">ワインへの影響:</span> スモーキーな風味、高い酸味、塩味（サリニティ）を感じさせる個性派。
+                    </p>
+                </div>
+                <!-- Added types -->
+                <div class="terroir-card">
+                    <i class="fa-solid fa-hourglass-half terroir-icon"></i>
+                    <h3>Sand (砂)</h3>
+                    <p class="text-sans" style="font-size: 0.9rem; margin-top: 15px;">
+                        <span class="bold">代表産地:</span> 
+                        <span class="term-link" onclick="showTerm('Barolo', 'イタリア・ピエモンテ州の「王のワイン」。砂質土壌のエリアは香りが華やか。', 'it-IT')">Barolo</span> (partial), 
+                        <span class="term-link" onclick="showTerm('Colares', 'ポルトガルの海沿い産地。砂地のためフィロキセラ害を免れた自根のブドウが残る。', 'pt-PT')">Colares</span>, 
+                        <span class="term-link" onclick="showTerm('Lodi', 'アメリカ・カリフォルニア州。ジンファンデルの古木で有名。', 'en-US')">Lodi</span>
+                        <br>
+                        <span class="bold">特性:</span> 排水性が良く、フィロキセラが活動できない。<br>
+                        <span class="bold">ワインへの影響:</span> 色は淡く、タンニンは柔らかい。非常に香り高くエレガントなワインを生む。
+                    </p>
+                </div>
+                <div class="terroir-card">
+                    <i class="fa-solid fa-hill-rockslide terroir-icon"></i>
+                    <h3>Marl (泥灰岩)</h3>
+                    <p class="text-sans" style="font-size: 0.9rem; margin-top: 15px;">
+                        <span class="bold">代表産地:</span> 
+                        <span class="term-link" onclick="showTerm('Côte d\'Or', '「黄金の丘」。ブルゴーニュの中心地で、グラン・クリュが集中する。', 'fr-FR')">Côte d'Or</span> (Burgundy), 
+                        <span class="term-link" onclick="showTerm('Piemonte', 'イタリア北西部。アルプス山脈の麓。バローロ、バルバレスコなどの銘醸地。', 'it-IT')">Piemonte</span>
+                        <br>
+                        <span class="bold">特性:</span> 粘土と石灰岩の完璧な混合土壌。<br>
+                        <span class="bold">ワインへの影響:</span> ピノ・ノワールにとっての聖地。力強さと酸、長熟な複雑味を完璧なバランスで与える。
+                    </p>
+                </div>
+                <!-- Added 9th Type -->
+                <div class="terroir-card">
+                    <i class="fa-solid fa-wind terroir-icon"></i>
+                    <h3>Loess (黄土)</h3>
+                    <p class="text-sans" style="font-size: 0.9rem; margin-top: 15px;">
+                        <span class="bold">代表産地:</span> 
+                        <span class="term-link" onclick="showTerm('Niederösterreich', 'オーストリア北東部（下オーストリア州）。ドナウ川流域に銘醸地が点在。', 'de-DE')">Niederösterreich</span> (<span class="term-link" onclick="showTerm('Austria', '中央ヨーロッパのワイン産地。白ワインを中心に高品質なワインを産出。', 'en-US')">Austria</span>), 
+                        <span class="term-link" onclick="showTerm('Washington State', 'アメリカ北西部。火山灰や黄土が堆積した土壌が多い。', 'en-US')">Washington State</span>
+                        <br>
+                        <span class="bold">特性:</span> 風によって運ばれた細かいシルト質。保水性が高い。<br>
+                        <span class="bold">ワインへの影響:</span> グリューナー・フェルトリーナーに最適。クリーミーな質感と、ペッパーなどのスパイシーな風味を引き出す。
+                    </p>
+                </div>
+            </div>
+            
+            <div style="margin-top: 60px; padding: 30px; background: white; border-left: 5px solid var(--color-accent-gold);">
+                <h3 class="text-gold">Satomi's Logic: The Photosynthesis</h3>
+                <p class="text-sans">Mon Ami、ブドウ栽培の究極の目的は何だと思いますか？<br>それは、<span class="bold">「糖分（アルコールの元）」</span>と<span class="bold">「フェノール類（色・香り・タンニンの元）」</span>の成熟のタイミングを合わせることなのです。<br>
+                <div style="margin: 15px 0; padding: 15px; background: #f0f0f0; border-radius: 4px; font-family: monospace;">
+                    <span style="display:block; margin-bottom:5px; color:#555;">// 反応式 (Reaction)</span>
+                    6CO₂ (二酸化炭素) + 12H₂O (水) + 光エネルギー
+                    <br><span style="display:block; text-align:center; margin:5px 0;">⬇ 葉緑素による触媒 (Chlorophyll)</span>
+                    <span style="display:block; margin-top:5px; color:#555;">// 生成物 (Products)</span>
+                    C₆H₁₂O₆ (ブドウ糖) + 6O₂ (酸素) + 6H₂O (水)
+                </div>
+                <p class="text-sans">この化学反応こそが、すべての始まりです。
+                葉が太陽光を受けて光合成を行い、生成された「糖分（C₆H₁₂O₆）」が果実に蓄積されます。
+                そして、この糖分が後の発酵工程で酵母によって「アルコール」へと変換されるのです。</p>
+                <p class="text-sans">冷涼な産地では酸が残りやすく（エレガント）、温暖な産地では糖度が上がりやすい（パワフル）。このバランスこそが、テロワールの正体と言えるでしょう。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Zone 3: Ampelography (THE CORE) -->
+    <section id="ampelography" style="background-color: #fff;">
+        <div class="container">
+            <h2 class="section-title">The Ampelography Matrix</h2>
+            <p class="section-subtitle">20 ESSENTIAL VARIETIES</p>
+            
+            <p class="text-center" style="margin-bottom: 40px;">
+                ここが本モジュールの心臓部です。世界には数千の品種が存在しますが、この「主要20種」を理解すれば、<br>世界のワインの90%を語ることができます。<br>
+                <span class="text-accent bold">気になる品種をクリックし、その遺伝子情報を解読してください。</span>
+            </p>
+
+            <div class="grape-tabs">
+                <button class="grape-tab-btn active" onclick="filterGrapes('white', this)">Noble Whites (10)</button>
+                <button class="grape-tab-btn" onclick="filterGrapes('red', this)">Noble Reds (10)</button>
+            </div>
+
+            <div id="grape-grid" class="grape-grid">
+                <!-- Javascript will inject cards here -->
+            </div>
+
+            <!-- Detail View Area (MODAL) -->
+            <div id="grape-modal" class="modal-overlay">
+                <div class="modal-content">
+                    <div class="grape-detail-header">
+                        <div>
+                            <div style="display:flex; align-items:center; gap:15px; flex-wrap:wrap;">
+                                <h3 id="detail-name" style="font-size: 2.5rem; color: var(--color-accent-red); margin-bottom:0; line-height:1.2;">Grape Name</h3>
+                                <button class="audio-control-btn" onclick="speakGrapeName()" style="margin-left:0;">
+                                    <i class="fa-solid fa-volume-high"></i> 原語
+                                </button>
+                            </div>
+                            <p id="detail-alias" class="italic text-gold" style="margin-top:5px;">Alias / Origin</p>
+                        </div>
+                        <i class="fa-solid fa-times modal-close-icon" onclick="closeDetail()"></i>
+                    </div>
+                    
+                    <div class="grape-detail-body">
+                        <div>
+                            <h4 style="margin-bottom: 15px;">Satomi's Profile Analysis</h4>
+                            <div id="stat-bars">
+                                <!-- JS Injected Stats -->
+                            </div>
+                            
+                            <h4 style="margin-top: 30px; margin-bottom: 10px;">Typical Aromas</h4>
+                            <p id="detail-aromas" class="text-sans"></p>
+                        </div>
+                        <div>
+                            <h4 style="margin-bottom: 15px;">The Character</h4>
+                            <p id="detail-desc" style="font-size: 0.95rem;"></p>
+                            
+                            <div style="margin-top: 20px; padding: 15px; background: #f4f4f4; border-left: 3px solid var(--color-accent-red);">
+                                <h5 class="text-accent" style="margin-bottom:5px;">Famous Regions</h5>
+                                <p id="detail-regions" class="text-sans" style="font-size: 0.9rem;"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Zone 4: Alchemy (EXPANDED) -->
+    <section id="alchemy">
+        <div class="container">
+            <h2 class="section-title">The Alchemy</h2>
+            <p class="section-subtitle">THE SCIENCE OF WINEMAKING</p>
+            
+            <p class="text-center" style="margin-bottom: 40px;">
+                Mon Ami、ブドウは畑で生まれますが、ワインはセラー（醸造所）で完成します。<br>
+                ここは酵母という微生物が主役の、神秘的かつ論理的な化学実験室です。
+            </p>
+
+            <div class="alchemy-section">
+                <h4 class="alchemy-title">1. The Equation of Life (生命の方程式)</h4>
+                <div class="alchemy-grid">
+                    <div>
+                        <p class="text-sans">ワイン造りの本質は、糖分をアルコールに変える「発酵（Fermentation）」です。しかし、そこには副産物として重要な「熱」と「香り」が生まれます。</p>
+                        <code style="background:#eee; padding:5px; display:block; margin:10px 0;">C₆H₁₂O₆ (糖) → 2C₂H₅OH (エタノール) + 2CO₂ (炭酸ガス) + 熱</code>
+                        <p class="text-sans" style="font-size:0.9rem;">
+                            <span class="bold">The Agent:</span> Saccharomyces cerevisiae（サッカロマイセス・セレビシエ）。この酵母こそが錬金術師です。<br>
+                            <span class="bold">The Byproducts:</span> アルコール以外に、エステル（フルーティーな香り）やグリセロール（ボディの厚み）が生成されます。
+                        </p>
+                    </div>
+                    <div style="display:flex; align-items:center; justify-content:center;">
+                        <i class="fa-solid fa-flask" style="font-size:5rem; color:#ddd;"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alchemy-section">
+                <h4 class="alchemy-title">2. White Wine: The Path of Purity (白ワインの流儀)</h4>
+                <div class="alchemy-grid">
+                    <div class="tech-box">
+                        <h5><i class="fa-regular fa-snowflake"></i> Low Temp Fermentation</h5>
+                        <p class="text-sans" style="font-size:0.9rem;">
+                            白ワインは通常、12〜20℃の低温で発酵させます。なぜか？ 高温だと繊細な果実の香り（エステル）が揮発してしまうからです。フレッシュさを保つための技術です。
+                        </p>
+                    </div>
+                    <div class="tech-box">
+                        <h5><i class="fa-solid fa-shield-virus"></i> Protection from Oxygen</h5>
+                        <p class="text-sans" style="font-size:0.9rem;">
+                            「還元的な造り」とも呼ばれます。ブドウ果汁が茶色く酸化するのを防ぐため、二酸化硫黄（SO2）や不活性ガスを使用し、徹底的に酸素から守ります。
+                        </p>
+                    </div>
+                    <div class="tech-box">
+                        <h5><i class="fa-solid fa-filter"></i> Pressing First</h5>
+                        <p class="text-sans" style="font-size:0.9rem;">
+                            赤ワインと異なり、白ワインは発酵の「前」に圧搾（プレス）し、果皮や種を取り除きます。これにより、渋み（タンニン）のない純粋な果汁のみを発酵させます。
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alchemy-section">
+                <h4 class="alchemy-title">3. Red Wine: The Art of Extraction (赤ワインの流儀)</h4>
+                <div class="alchemy-grid">
+                    <div class="tech-box">
+                        <h5><i class="fa-solid fa-temperature-high"></i> High Temp Fermentation</h5>
+                        <p class="text-sans" style="font-size:0.9rem;">
+                            赤ワインは20〜32℃の比較的高温で発酵させます。熱とアルコールの力で、果皮から色素（アントシアニン）と渋み（タンニン）を抽出するためです。
+                        </p>
+                    </div>
+                    <div class="tech-box">
+                        <h5><i class="fa-solid fa-layer-group"></i> Maceration & Cap Management</h5>
+                        <p class="text-sans" style="font-size:0.9rem;">
+                            発酵中、果皮は炭酸ガスで液面に浮き上がり「果帽（Cap）」を形成します。これを液体に沈める作業が必須です。<br>
+                            <span class="bold">Pigeage (ピジャージュ):</span> 棒で突き崩す。抽出が強い。<br>
+                            <span class="bold">Remontage (ルモンタージュ):</span> ポンプで液を循環させる。穏やかで酸素供給も兼ねる。
+                        </p>
+                    </div>
+                    <div class="tech-box">
+                        <h5><i class="fa-solid fa-compress"></i> Pressing Last</h5>
+                        <p class="text-sans" style="font-size:0.9rem;">
+                            発酵とマセラシオン（醸し）が終了した「後」に圧搾します。最初に流れ出る「フリーランワイン」と、プレスして得られる濃厚な「プレスワイン」をブレンドしてバランスを整えます。
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alchemy-section">
+                <h4 class="alchemy-title">4. Rosé Wine: The Delicate Balance (ロゼワインの流儀)</h4>
+                <div class="alchemy-grid">
+                    <div class="tech-box">
+                        <h5>
+                            <span class="term-link" onclick="showTerm('Saignée', '赤ワインを造る工程の初期段階で、果汁の一部を抜き取る手法。「血抜き」を意味する。残りの赤ワインの凝縮度を高める副産物としてロゼが造られる。', 'fr-FR')">Saignée</span> (セニエ法)
+                        </h5>
+                        <p class="text-sans" style="font-size:0.9rem;">
+                            「血抜き」を意味します。赤ワインを造る初期段階で、果汁の一部を抜き取る手法。色が濃く、タンニンとボディがしっかりしたロゼになります。
+                        </p>
+                    </div>
+                    <div class="tech-box">
+                        <h5>Direct Press (直接圧搾法)</h5>
+                        <p class="text-sans" style="font-size:0.9rem;">
+                            黒ブドウを白ワインのように、破砕後すぐに圧搾する手法。果皮との接触時間が極めて短いため、非常に淡いピンク色（ペールカラー）で、繊細なロゼになります。プロヴァンス地方の主流です。
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alchemy-section">
+                <h4 class="alchemy-title">5. Sparkling Wine: The Stars in the Glass (泡の科学)</h4>
+                <div class="alchemy-grid">
+                    <div class="tech-box">
+                        <h5>
+                            <span class="term-link" onclick="showTerm('Méthode Traditionnelle', 'シャンパーニュ地方で確立された製法。スティルワインを瓶詰めし、その中で二次発酵と熟成を行うことで、きめ細かい泡と複雑な風味を生み出す。', 'fr-FR')">Méthode Traditionnelle</span> (瓶内二次発酵)
+                        </h5>
+                        <p class="text-sans" style="font-size:0.9rem; margin-bottom:10px;">
+                            シャンパーニュ、カヴァ、フランチャコルタの製法。瓶内で二次発酵と熟成を行うため、最もきめ細かく持続性のある泡と、酵母由来の複雑味が生まれます。
+                        </p>
+                        <div class="text-sans" style="font-size:0.85rem; background:#f0f0f0; padding:10px;">
+                            <span class="bold">Process:</span><br>
+                            1. <span class="bold">Base Wine:</span> 辛口の白ワインを造る。<br>
+                            2. <span class="bold">Tirage (ティラージュ):</span> 糖分と酵母を加え瓶詰め・密栓。<br>
+                            3. <span class="bold">2nd Fermentation:</span> 瓶内で発酵。逃げ場のない炭酸ガスが溶け込む。<br>
+                            4. <span class="bold">Aging (熟成):</span> 澱（死滅した酵母）と共に寝かせ、旨味（アミノ酸）と香ばしさを得る。<br>
+                            5. <span class="bold">Remuage (動瓶):</span> 瓶を徐々に逆さまにし、澱を瓶口に集める。<br>
+                            6. <span class="bold">Dégorgement (澱抜き):</span> 瓶口を凍らせ、澱の塊を飛び出させる。<br>
+                            7. <span class="bold">Dosage (ドサージュ):</span> 目減り分を補い、糖分調整を行う。
+                        </div>
+                    </div>
+                    <div class="tech-box">
+                        <h5>
+                            <span class="term-link" onclick="showTerm('Méthode Charmat', '大きな加圧タンク内で二次発酵を行う製法。ブドウ本来のフレッシュなアロマを残すのに適しており、プロセッコなどで用いられる。', 'fr-FR')">Méthode Charmat</span> (シャルマ方式)
+                        </h5>
+                        <p class="text-sans" style="font-size:0.9rem;">
+                            プロセッコ（イタリア）などの製法。大きな密閉タンクで二次発酵を行います。ブドウ本来のフレッシュなアロマ（マスカットや青リンゴなど）を残すのに適しています。
+                        </p>
+                    </div>
+                    <div class="tech-box">
+                        <h5>
+                            <span class="term-link" onclick="showTerm('Méthode Ancestrale', '「ペット・ナット」とも呼ばれる、最も古くナチュラルな製法。発酵途中のワインを瓶詰めし、残りの糖分で泡を作る。澱引きしないため濁りがあることが多い。', 'fr-FR')">Méthode Ancestrale</span> (アンセストラル方式)
+                        </h5>
+                        <p class="text-sans" style="font-size:0.9rem;">
+                            「ペット・ナット (Pét-Nat)」として人気。発酵途中のワインを瓶詰めし、残りの糖分で泡を作ります。最も原始的でナチュラルな製法です。
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alchemy-section">
+                <h4 class="alchemy-title">6. Vin Jaune: The Miracle of Oxidation (ヴァン・ジョーヌ)</h4>
+                <div class="alchemy-grid">
+                    <div>
+                        <p class="text-sans">フランス・ジュラ地方の「黄色いワイン」。サヴァニャン種を使用し、樽で6年以上熟成させますが、その間一度も補酒（ウィヤージュ）を行いません。</p>
+                        <p class="text-sans" style="font-size:0.9rem; margin-top:10px;">
+                            <span class="bold">Voile (産膜酵母):</span> 液面に酵母の膜が張り、過度な酸化を防ぎながら独特の風味を与えます。<br>
+                            <span class="bold">Sotolon (ソトロン):</span> この特殊な熟成により生成される芳香成分。カレー、フェヌグリーク、クルミの強烈な香りが特徴です。
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alchemy-section">
+                <h4 class="alchemy-title">7. Fortified Wine: The Spirit of Eternity (酒精強化ワイン)</h4>
+                <div class="alchemy-grid">
+                    <div class="tech-box">
+                        <h5>Major Styles (代表的なスタイル)</h5>
+                        <ul class="text-sans" style="font-size:0.9rem; padding-left:15px; list-style:disc;">
+                            <li><span class="bold">Port (ポルトガル):</span> 発酵途中でブランデーを添加。甘口の赤が主流。</li>
+                            <li><span class="bold">Sherry (スペイン):</span> 発酵完了後にブランデーを添加。辛口から甘口まで多様。フロール（産膜酵母）による熟成が特徴。</li>
+                            <li><span class="bold">Madeira (ポルトガル):</span> 加熱熟成（エストゥファ）を行うため、半永久的に劣化しない。</li>
+                            <li><span class="bold">Vin Doux Naturel (フランス):</span> ミュスカ・ド・ボーム・ド・ヴニーズなど、果実の甘みを残した天然甘口ワイン。</li>
+                        </ul>
+                    </div>
+                    <div class="tech-box">
+                        <h5>Solera System (ソレラ・システム)</h5>
+                        <p class="text-sans" style="font-size:0.9rem;">
+                            シェリー独自の熟成システム。樽を積み重ね、新しいワインを古いワインの樽に継ぎ足していくことで、何十年にもわたり品質を均一化し、複雑味を与えます。
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alchemy-section">
+                <h4 class="alchemy-title">8. The Critical Choices (醸造家の決断)</h4>
+                <div class="alchemy-grid">
+                    <div class="tech-box">
+                        <h5>
+                            <span class="term-link" onclick="showTerm('Malolactic Fermentation', '乳酸菌の働きにより、刺激の強いリンゴ酸をまろやかな乳酸に変える工程。酸味を和らげ、香味に複雑さを与える。', 'en-US')">Malolactic Fermentation</span> (MLF)
+                        </h5>
+                        <p class="text-sans" style="font-size:0.9rem;">
+                            乳酸菌の働きにより、鋭い「リンゴ酸」をまろやかな「乳酸」に変える工程。赤ワインのほぼ全てで行われ、白ワイン（特にシャルドネ）でも酸を和らげバターのような風味を得るために行われます。
+                        </p>
+                    </div>
+                    <div class="tech-box">
+                        <h5>Oak Aging & 
+                            <span class="term-link" onclick="showTerm('Micro-oxygenation', 'タンクでの熟成中に、木樽の気孔から入る酸素量と同等の微量な酸素を人工的に供給する技術。タンニンの円熟化を促進する。', 'en-US')">Micro-oxygenation</span>
+                        </h5>
+                        <p class="text-sans" style="font-size:0.9rem;">
+                            木樽熟成の真の目的は、単なる香り付けではありません。木の気孔を通した「微量な酸素供給」です。これにより色素が安定し、荒々しいタンニンが重合（ポリメリゼーション）して丸くなります。
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Zone 5: Glassware (NEW) -->
+    <section id="glassware" style="background-color: #fff;">
+        <div class="container">
+            <h2 class="section-title">The Vessel</h2>
+            <p class="section-subtitle">GLASS ANATOMY & SELECTION</p>
+            
+            <p class="text-center">グラスは単なる容器ではありません。それはワインの香りを解き放ち、舌の適切な位置へと液体を運ぶための<br>「精密機器」です。形状が変われば、味も変わります。</p>
+
+            <div class="glass-parts">
+                <div class="part-item">
+                    <div class="part-icon"><i class="fa-regular fa-circle"></i></div>
+                    <h4 class="text-accent">Rim</h4>
+                    <p class="text-sans" style="font-size:0.8rem;">飲み口。薄いほど口当たりが良く、ワインの温度を感じやすい。</p>
+                </div>
+                <div class="part-item">
+                    <div class="part-icon"><i class="fa-solid fa-wine-glass-empty"></i></div>
+                    <h4 class="text-accent">Bowl</h4>
+                    <p class="text-sans" style="font-size:0.8rem;">膨らみ。空気に触れさせ、香りを溜め込むスペース。</p>
+                </div>
+                <div class="part-item">
+                    <div class="part-icon"><i class="fa-solid fa-grip-lines-vertical"></i></div>
+                    <h4 class="text-accent">Stem</h4>
+                    <p class="text-sans" style="font-size:0.8rem;">脚。ここを持つことで、手の体温がワインに伝わるのを防ぐ。</p>
+                </div>
+                <div class="part-item">
+                    <div class="part-icon"><i class="fa-solid fa-window-minimize"></i></div>
+                    <h4 class="text-accent">Base</h4>
+                    <p class="text-sans" style="font-size:0.8rem;">土台。グラス全体を安定させるプレート。</p>
+                </div>
+            </div>
+
+            <div class="glass-grid">
+                <div class="glass-card">
+                    <h3 class="text-accent">Bordeaux Type</h3>
+                    <p class="italic text-gold">Large & Tall</p>
+                    <p class="text-sans" style="font-size: 0.9rem; margin-top: 10px;">
+                        ボウルが縦長で大きい。空気に触れる面積が広く、カベルネ・ソーヴィニヨンのような渋み（タンニン）の強いワインを開かせ、まろやかにする効果がある。
+                    </p>
+                </div>
+                <div class="glass-card">
+                    <h3 class="text-accent">Burgundy Type</h3>
+                    <p class="italic text-gold">Balloon Shape</p>
+                    <p class="text-sans" style="font-size: 0.9rem; margin-top: 10px;">
+                        ボウルが丸く大きく膨らみ、飲み口がすぼまっている。ピノ・ノワールの繊細で複雑な香りを内部に閉じ込め、鼻に集中的に届ける形状。
+                    </p>
+                </div>
+                <div class="glass-card">
+                    <h3 class="text-accent">Flute Type</h3>
+                    <p class="italic text-gold">Slender</p>
+                    <p class="text-sans" style="font-size: 0.9rem; margin-top: 10px;">
+                        細長い形状。スパークリングワインの炭酸ガスが抜けるのを防ぎ、立ち昇る泡の美しさを演出する。近年は香りを重視し、少し膨らみのある「チューリップ型」も人気。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Zone 6: Game -->
+    <section id="game" style="background-color: #f4f4f4;">
+        <div class="container">
+            <h2 class="section-title">The Final Validation</h2>
+            <p class="section-subtitle">COMPREHENSIVE KNOWLEDGE EXAM</p>
+            
+            <div class="game-container">
+                <div id="game-start-screen">
+                    <i class="fa-solid fa-brain" style="font-size: 4rem; color: var(--color-accent-gold); margin-bottom: 20px;"></i>
+                    <p>Mon Ami、準備はよろしいですか？<br>このModule 1で学んだ「歴史・テロワール・醸造・品種」の全てを問う最終試験です。<br>私の用意した全100問の膨大なデータベースから、厳選された25問が毎回ランダムに出題されます。<br>つまり、一度の満点では証明できません。何度でも挑戦し、真の知識をあなたのものにしてください。</p>
+                    <button onclick="startGame()" class="game-btn" style="margin-top: 20px;">試験開始</button>
+                </div>
+
+                <div id="game-play-screen" class="game-screen" style="display: none;">
+                    <div style="display:flex; justify-content:space-between; color:#aaa; font-size:0.8rem; margin-bottom:10px;">
+                        <span>Question <span id="q-current">1</span> / 25</span>
+                        <span>Score: <span id="q-score">0</span></span>
+                    </div>
+                    
+                    <div class="clue-box">
+                        <p id="question-text" style="font-size:1.2rem;">Loading Question...</p>
+                    </div>
+
+                    <div id="answer-buttons" class="game-options">
+                        <!-- Buttons injected by JS -->
+                    </div>
+                </div>
+
+                <div id="game-result-screen" style="display: none;">
+                    <h3 style="font-size: 2rem; margin-bottom: 20px;">試験終了</h3>
+                    <p style="font-size: 1.2rem;">あなたのスコア: <span id="final-score" class="text-gold bold"></span> / 25</p>
+                    <p id="rank-title" style="margin-top: 20px; font-family: var(--font-serif);"></p>
+                    <button onclick="startGame()" class="game-btn" style="margin-top: 30px;">再挑戦</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Feedback Modal -->
+        <div id="quiz-feedback-modal">
+            <div class="feedback-content">
+                <i class="fa-solid fa-times modal-close-icon" onclick="nextQuestion()"></i>
+                <div id="feedback-title" class="feedback-title"></div>
+                <div id="feedback-text" class="feedback-text"></div>
+                <button class="next-btn" onclick="nextQuestion()">次の問題へ</button>
+            </div>
+        </div>
+
+        <!-- Term Pop-up Modal -->
+        <div id="term-modal">
+            <div class="info-content">
+                <i class="fa-solid fa-times modal-close-icon" onclick="closeTermModal()"></i>
+                <div style="display:flex; align-items:center; justify-content:center; gap:5px; margin-bottom:15px;">
+                    <div id="term-title" class="feedback-title" style="color:var(--color-accent-red); margin-bottom:0;"></div>
+                    <button class="audio-control-btn" onclick="speakKeyword()">
+                        <i class="fa-solid fa-volume-high"></i> 原語
+                    </button>
+                </div>
+                <div style="text-align: left; margin-bottom: 20px;">
+                    <div id="term-desc" class="info-text" style="margin-bottom:10px;"></div>
+                    <button class="audio-control-btn" onclick="speakDesc()">
+                        <i class="fa-solid fa-volume-low"></i> 解説を聴く
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>WINE MASTERCLASS | Produced by Tsuyoshi Satomi</p>
+            <p style="font-size: 0.8rem; margin-top: 10px;">For the Mon Ami seeking the truth in the glass.</p>
+            <div class="signature">Tsuyoshi Satomi</div>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- DATA: The 20 Grapes Database ---
+        const grapeData = [
+            // WHITES
+            {
+                id: 'chardonnay', type: 'white', name: 'Chardonnay', lang: 'fr-FR', alias: 'The Chameleon',
+                origin: 'Burgundy, France',
+                stats: { acid: 3, body: 4, alcohol: 4, tannin: 1, fruit: 3 },
+                aromas: 'Green Apple, Lemon, Pineapple, Butter, Vanilla (if oaked)',
+                regions: 'Burgundy (Fr), California (USA), Australia',
+                desc: '「カメレオン」の異名を持つ品種。ブドウ自体の個性はニュートラルで、テロワールと醸造家の意図を鏡のように映し出す。冷涼ならキレのある酸、温暖ならトロピカルフルーツ。樽熟成すればバターやトーストの香り。ワイン学習の基準点。'
+            },
+            {
+                id: 'sauvignon_blanc', type: 'white', name: 'Sauvignon Blanc', lang: 'fr-FR', alias: 'Wild White',
+                origin: 'Loire / Bordeaux, France',
+                stats: { acid: 5, body: 2, alcohol: 3, tannin: 1, fruit: 4 },
+                aromas: 'Grass, Green Pepper, Grapefruit, Passion Fruit, Cat Pee',
+                regions: 'Loire (Fr), Marlborough (NZ), Bordeaux (Fr)',
+                desc: '鋭利な酸と、ハーブや若草の「グリーンノート」が特徴。ニュージーランドではパッションフルーツのような爆発的なアロマを持つ。夏に最適な爽快感。ボルドーではセミヨンとブレンドされる。'
+            },
+            {
+                id: 'riesling', type: 'white', name: 'Riesling', lang: 'de-DE', alias: 'Noble Acid',
+                origin: 'Germany',
+                stats: { acid: 5, body: 2, alcohol: 2, tannin: 1, fruit: 4 },
+                aromas: 'Lime, Green Apple, White Flowers, Petrol (TDN)',
+                regions: 'Mosel (Ger), Alsace (Fr), Clare Valley (Aus)',
+                desc: '最も高貴な白ブドウの一つ。極めて高い酸と果実味のバランスにより、極甘口から超辛口まで造られる。熟成により「ペトロール香（灯油のような香り）」が現れるのが最大の特徴。アルコールは低めになる傾向がある。'
+            },
+            {
+                id: 'chenin_blanc', type: 'white', name: 'Chenin Blanc', lang: 'fr-FR', alias: 'Versatile King',
+                origin: 'Loire, France',
+                stats: { acid: 5, body: 3, alcohol: 3, tannin: 1, fruit: 4 },
+                aromas: 'Quince, Honey, Wet Wool, Apple',
+                regions: 'Loire (Fr), South Africa',
+                desc: 'ロワールの名優。カリンや蜂蜜の香り。非常に高い酸を持ち、スパークリング、辛口、貴腐ワインまで全てのスタイルに対応する。南アフリカでは「スティーン」と呼ばれ、国民的品種となっている。'
+            },
+            {
+                id: 'semillon', type: 'white', name: 'Sémillon', lang: 'fr-FR', alias: 'Golden Body',
+                origin: 'Bordeaux, France',
+                stats: { acid: 2, body: 4, alcohol: 3, tannin: 1, fruit: 3 },
+                aromas: 'Lemon Curd, Beeswax, Lanolin, Honey',
+                regions: 'Bordeaux (Fr), Hunter Valley (Aus)',
+                desc: '酸は穏やかでオイリーな質感を持つ。ソーヴィニヨン・ブランの酸を和らげるためにブレンドされることが多い。貴腐ワイン（ソーテルヌ）の主原料として、蜂蜜のような極甘口ワインを生む。'
+            },
+            {
+                id: 'viognier', type: 'white', name: 'Viognier', lang: 'fr-FR', alias: 'The Perfume',
+                origin: 'Northern Rhône, France',
+                stats: { acid: 2, body: 4, alcohol: 4, tannin: 1, fruit: 4 },
+                aromas: 'Apricot, Peach, Jasmine, Musk',
+                regions: 'Condrieu (Fr), California, Australia',
+                desc: '「白ワインの香水」。アプリコットやジャスミンの強烈に華やかなアロマを持つ。酸味が低くアルコールが高くなりやすいため、オイリーで官能的な口当たりとなる。コンドリューが最高峰。'
+            },
+            {
+                id: 'gewurz', type: 'white', name: 'Gewürztraminer', lang: 'de-DE', alias: 'Spicy Exotic',
+                origin: 'Alsace / Germany',
+                stats: { acid: 1, body: 4, alcohol: 4, tannin: 1, fruit: 5 },
+                aromas: 'Lychee, Rose, Ginger, Turkish Delight',
+                regions: 'Alsace (Fr), Trentino (It)',
+                desc: '「スパイス（Gewürz）」の名を持つ通り、ライチ、バラ、胡椒のエキゾチックな香りが爆発する。非常に個性的で、ブラインドテイスティングでも即座に判別可能。酸は低く、苦味を伴う余韻がある。'
+            },
+            {
+                id: 'pinot_gris', type: 'white', name: 'Pinot Gris / Grigio', lang: 'fr-FR', alias: 'The Grey',
+                origin: 'Burgundy (mutation)',
+                stats: { acid: 3, body: 3, alcohol: 3, tannin: 1, fruit: 3 },
+                aromas: 'Pear, Lemon, Melon, Almond',
+                regions: 'Alsace (Fr), Veneto (It), Oregon (USA)',
+                desc: 'ピノ・ノワールの突然変異種（果皮が灰色）。イタリアの「ピノ・グリージョ」は軽快でドライ、アルザスの「ピノ・グリ」はリッチでスパイシーと、産地によってスタイルが大きく異なる。'
+            },
+            {
+                id: 'muscat', type: 'white', name: 'Muscat', lang: 'fr-FR', alias: 'Ancient Grape',
+                origin: 'Greece / Middle East',
+                stats: { acid: 2, body: 3, alcohol: 3, tannin: 1, fruit: 5 },
+                aromas: 'Grape, Orange Blossom, Rose, Musk',
+                regions: 'Alsace (Fr), Asti (It), Rutherglen (Aus)',
+                desc: '「ブドウそのもの」の香りがする唯一の品種。歴史は最も古く、生食用としても知られる。アスティ・スプマンテのような甘口発泡酒から、辛口まで多様。'
+            },
+            {
+                id: 'gruner', type: 'white', name: 'Grüner Veltliner', lang: 'de-DE', alias: 'Austrian Pepper',
+                origin: 'Austria',
+                stats: { acid: 4, body: 3, alcohol: 3, tannin: 1, fruit: 3 },
+                aromas: 'White Pepper, Green Bean, Lime, Lentil',
+                regions: 'Wachau (Aut)',
+                desc: 'オーストリアの国宝。最大の特徴は「白胡椒」のスパイシーな香り。キレのある酸と旨味を持ち、和食や野菜料理との相性が抜群に良い。'
+            },
+
+            // REDS
+            {
+                id: 'cabernet', type: 'red', name: 'Cabernet Sauvignon', lang: 'fr-FR', alias: 'The King',
+                origin: 'Bordeaux, France',
+                stats: { acid: 4, body: 5, alcohol: 4, tannin: 5, fruit: 3 },
+                aromas: 'Blackcurrant (Cassis), Cedar, Green Bell Pepper, Mint',
+                regions: 'Bordeaux (Left Bank), Napa Valley, Chile',
+                desc: '赤ワインの王。厚い果皮による豊富なタンニンと濃い色が特徴。長熟のポテンシャルは随一。冷涼だとピーマン香（ピラジン）が出やすく、温暖だとジャムのような濃厚さになる。'
+            },
+            {
+                id: 'pinot_noir', type: 'red', name: 'Pinot Noir', lang: 'fr-FR', alias: 'The Heartbreak Grape',
+                origin: 'Burgundy, France',
+                stats: { acid: 5, body: 2, alcohol: 3, tannin: 2, fruit: 4 },
+                aromas: 'Cherry, Raspberry, Mushroom, Forest Floor',
+                regions: 'Burgundy, NZ (Central Otago), Oregon, Germany',
+                desc: '栽培醸造家泣かせの気難しい品種だが、成功すればこの世で最も官能的でエレガントなワインとなる。色は薄く、タンニンは少なめだが酸は高い。熟成すると腐葉土やジビエの複雑な香り（ブーケ）を放つ。'
+            },
+            {
+                id: 'merlot', type: 'red', name: 'Merlot', lang: 'fr-FR', alias: 'Velvet Glove',
+                origin: 'Bordeaux, France',
+                stats: { acid: 2, body: 4, alcohol: 4, tannin: 3, fruit: 4 },
+                aromas: 'Plum, Blackberry, Chocolate, Fruitcake',
+                regions: 'Bordeaux (Right Bank), USA, Italy',
+                desc: 'カベルネより早熟で、タンニンは柔らかく「ベルベット」のような口当たり。酸味が穏やかで果実味が豊かため、初心者にも愛されやすい。最高峰のポムロール（ペトリュス等）では驚異的な深みを見せる。'
+            },
+            {
+                id: 'syrah', type: 'red', name: 'Syrah / Shiraz', lang: 'fr-FR', alias: 'Spicy Power',
+                origin: 'Rhône, France',
+                stats: { acid: 3, body: 5, alcohol: 4, tannin: 4, fruit: 4 },
+                aromas: 'Black Pepper, Blackberry, Smoke, Meat, Violet',
+                regions: 'Northern Rhône, Barossa (Aus)',
+                desc: 'フランスでは「シラー」と呼ばれスパイシーでエレガント、オーストラリアでは「シラーズ」と呼ばれ完熟した果実味とチョコの風味を持つ。黒胡椒の香りが最大の目印（Rotundone）。'
+            },
+            {
+                id: 'grenache', type: 'red', name: 'Grenache', lang: 'fr-FR', alias: 'Sun Lover',
+                origin: 'Spain (Garnacha)',
+                stats: { acid: 2, body: 4, alcohol: 5, tannin: 2, fruit: 5 },
+                aromas: 'Strawberry Jam, White Pepper, Dried Herbs',
+                regions: 'Southern Rhône (Châteauneuf-du-Pape), Spain, Sardinia',
+                desc: '暑さと乾燥に強く、糖度が上がりやすいためアルコール度数が高くなる。色は薄めだが、温かみのある味わいと熟したイチゴの風味を持つ。シラー等とブレンドされることが多い（GSMブレンド）。'
+            },
+            {
+                id: 'cabernet_franc', type: 'red', name: 'Cabernet Franc', lang: 'fr-FR', alias: 'The Father',
+                origin: 'Bordeaux area',
+                stats: { acid: 4, body: 3, alcohol: 3, tannin: 3, fruit: 3 },
+                aromas: 'Raspberry, Pencil Shavings, Bell Pepper, Violet',
+                regions: 'Loire (Chinon), Bordeaux (Right Bank)',
+                desc: 'カベルネ・ソーヴィニヨンの親。子よりも早く熟し、色はやや薄く、香りが華やか。鉛筆の芯や野菜のニュアンスが特徴。ロワールでは単一品種で、ボルドーではブレンドのスパイス役として活躍。'
+            },
+            {
+                id: 'gamay', type: 'red', name: 'Gamay', lang: 'fr-FR', alias: 'Fruity Joy',
+                origin: 'Beaujolais, France',
+                stats: { acid: 5, body: 1, alcohol: 2, tannin: 1, fruit: 5 },
+                aromas: 'Banana, Bubblegum, Cranberry, Peony',
+                regions: 'Beaujolais',
+                desc: 'ボジョレー・ヌーヴォーで有名。マセラシオン・カルボニック法により、バナナやキャンディのような独特の香りを持つことが多い。タンニンは少なくフレッシュ。しかし上位の「クリュ・ボジョレー」はピノ・ノワールに似た深みを持つ。'
+            },
+            {
+                id: 'nebbiolo', type: 'red', name: 'Nebbiolo', lang: 'it-IT', alias: 'Foggy Giant',
+                origin: 'Piemonte, Italy',
+                stats: { acid: 5, body: 4, alcohol: 4, tannin: 5, fruit: 2 },
+                aromas: 'Tar, Roses, Cherry, Leather',
+                regions: 'Barolo, Barbaresco (It)',
+                desc: '「霧（Nebbia）」の名を持つピエモンテの王。色は驚くほど薄いが、口に含むと最強クラスの酸とタンニンに圧倒される。熟成には長い時間を要し、タールとバラの複雑なアロマへと進化する。'
+            },
+            {
+                id: 'sangiovese', type: 'red', name: 'Sangiovese', lang: 'it-IT', alias: 'Blood of Jove',
+                origin: 'Tuscany, Italy',
+                stats: { acid: 5, body: 3, alcohol: 3, tannin: 4, fruit: 3 },
+                aromas: 'Sour Cherry, Tomato Leaf, Dried Herbs, Earth',
+                regions: 'Chianti, Brunello di Montalcino (It)',
+                desc: 'イタリアで最も重要な品種。強い酸とザラつくタンニン、サワーチェリーやトマトの風味が特徴。食事（特にトマトソースや肉）との相性が抜群。'
+            },
+            {
+                id: 'tempranillo', type: 'red', name: 'Tempranillo', lang: 'es-ES', alias: 'Early One',
+                origin: 'Rioja, Spain',
+                stats: { acid: 3, body: 4, alcohol: 4, tannin: 3, fruit: 3 },
+                aromas: 'Cherry, Dill, Coconut, Tobacco',
+                regions: 'Rioja, Ribera del Duero (Esp)',
+                desc: 'スペインの貴族。「早熟（Temprano）」が名前の由来。酸とタンニンのバランスが良い。伝統的にアメリカンオークで長期熟成されることが多く、その場合ココナッツやディル（ハーブ）の香りをまとう。'
+            }
+        ];
+
+        // --- DOM Elements & Init ---
+        const grapeGrid = document.getElementById('grape-grid');
+        const detailModal = document.getElementById('grape-modal');
+        const feedbackModal = document.getElementById('quiz-feedback-modal');
+        const termModal = document.getElementById('term-modal');
+        
+        // --- Functions: Render Grapes ---
+        function filterGrapes(type, btnElement) {
+            // Update tabs - ONLY if button is explicitly clicked or passed
+            if (btnElement) {
+                document.querySelectorAll('.grape-tab-btn').forEach(btn => btn.classList.remove('active'));
+                btnElement.classList.add('active');
+            }
+
+            // Render cards
+            grapeGrid.innerHTML = '';
+            const filtered = grapeData.filter(g => g.type === type);
+            
+            filtered.forEach(grape => {
+                const card = document.createElement('div');
+                card.className = 'grape-mini-card';
+                card.onclick = () => showGrapeDetail(grape.id);
+                card.innerHTML = `
+                    <div style="font-size:2rem; color:${grape.type === 'red' ? '#800020' : '#C5A059'}; margin-bottom:10px;">
+                        <i class="fa-solid fa-wine-bottle"></i>
+                    </div>
+                    <h4>${grape.name}</h4>
+                    <span>${grape.alias}</span>
+                `;
+                grapeGrid.appendChild(card);
+            });
+        }
+
+        // --- Functions: Show Detail (MODAL VERSION) ---
+        let currentGrapeName = '';
+        let currentGrapeLang = 'en-US';
+
+        function showGrapeDetail(id) {
+            const grape = grapeData.find(g => g.id === id);
+            if (!grape) return;
+
+            currentGrapeName = grape.name;
+            currentGrapeLang = grape.lang || 'en-US'; // Default to EN if not set
+
+            document.getElementById('detail-name').innerText = grape.name;
+            document.getElementById('detail-alias').innerText = `${grape.alias} | Origin: ${grape.origin}`;
+            document.getElementById('detail-aromas').innerText = grape.aromas;
+            document.getElementById('detail-desc').innerText = grape.desc;
+            document.getElementById('detail-regions').innerText = grape.regions;
+
+            // Render Stat Bars (Updated)
+            const stats = [
+                { label: 'ACID (酸)', val: grape.stats.acid },
+                { label: 'BODY (コク)', val: grape.stats.body },
+                { label: 'ALCOHOL', val: grape.stats.alcohol },
+                { label: 'TANNIN (渋)', val: grape.stats.tannin },
+                { label: 'FRUIT (果実)', val: grape.stats.fruit }
+            ];
+            
+            const barsContainer = document.getElementById('stat-bars');
+            barsContainer.innerHTML = '';
+            
+            stats.forEach(s => {
+                const percentage = (s.val / 5) * 100;
+                barsContainer.innerHTML += `
+                    <div class="stat-bar">
+                        <span class="stat-label bold" style="font-size:0.7rem;">${s.label}</span>
+                        <div class="stat-track">
+                            <div class="stat-fill" style="width: ${percentage}%; background: ${grape.type === 'red' ? '#800020' : '#C5A059'}"></div>
+                        </div>
+                        <span style="margin-left:10px; font-size:0.7rem;">${s.val}/5</span>
+                    </div>
+                `;
+            });
+
+            // Show Modal (No Scrolling)
+            detailModal.style.display = 'flex';
+        }
+
+        function speakGrapeName() {
+            const text = currentGrapeName;
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = currentGrapeLang;
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function closeDetail() {
+            window.speechSynthesis.cancel();
+            detailModal.style.display = 'none';
+        }
+        
+        // Term Modal (for Terroir Keywords)
+        let currentTermTitle = '';
+        let currentTermDesc = '';
+        let currentTermLang = 'en-US';
+
+        function showTerm(title, desc, lang) {
+            currentTermTitle = title;
+            currentTermDesc = desc;
+            currentTermLang = lang;
+            document.getElementById('term-title').innerText = title;
+            document.getElementById('term-desc').innerText = desc;
+            termModal.style.display = 'flex';
+        }
+
+        function speakKeyword() {
+            const text = currentTermTitle;
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = currentTermLang;
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function speakDesc() {
+            const text = currentTermDesc;
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'ja-JP';
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function closeTermModal() {
+            window.speechSynthesis.cancel();
+            termModal.style.display = 'none';
+        }
+
+        // Close modal when clicking outside content
+        window.onclick = function(e) {
+            if (e.target === detailModal) closeDetail();
+            if (e.target === termModal) closeTermModal();
+        }
+
+        // --- GAME LOGIC: The Final Validation (100 QUESTIONS RANDOM 25) ---
+        const quizDatabase = [
+            // HISTORY (10)
+            { q: "約8,000年前、人類最古のワイン醸造の痕跡が発見された場所は？", options: ["フランス", "イタリア", "ジョージア", "エジプト"], correct: 2, explanation: "ジョージアの遺跡からは、クヴェヴリ（素焼きの壺）を用いた醸造跡と、世界最古のワイン造りの痕跡が発見されています。", hint: "コーカサス地方に位置する国です。" },
+            { q: "1863年に始まり、ヨーロッパのブドウ畑を壊滅させた害虫の名前は？", options: ["フィロキセラ", "オイディウム", "ベト病", "キクイムシ"], correct: 0, explanation: "フィロキセラ（ブドウネアブラムシ）は北米から持ち込まれ、欧州種（ヴィティス・ヴィニフェラ）の根を食い荒らし壊滅的な被害を与えました。", hint: "「P」から始まる名前です。根に寄生するアブラムシの一種です。" },
+            { q: "フィロキセラ禍からブドウ畑を救った唯一の解決策は？", options: ["農薬の散布", "アメリカ系台木への接ぎ木", "畑の焼き払い", "品種改良"], correct: 1, explanation: "フィロキセラに耐性を持つ北米種の根（台木）に、欧州種の枝を接ぎ木（Grafting）することで、被害を防ぐことが可能になりました。", hint: "根っこを別の種類に取り替える手法です。" },
+            { q: "古代においてワインを水の殺菌や士気向上のために携行し、欧州全土へ広めた帝国は？", options: ["ギリシャ帝国", "エジプト王国", "ローマ帝国", "オスマン帝国"], correct: 2, explanation: "ローマ軍は遠征先に必ずブドウ畑を開拓しました。ボルドー、ブルゴーニュ、ラインガウなど、現代の銘醸地の多くはローマ人によって基礎が築かれました。", hint: "「全ての道は〇〇に通ず」と言われた巨大帝国です。" },
+            { q: "ワインの神バッカスのギリシャ神話での呼び名は？", options: ["ゼウス", "ディオニュソス", "アポロン", "ヘルメス"], correct: 1, explanation: "ローマ神話のバッカスは、ギリシャ神話のディオニュソスと同一視される豊穣と酒の神です。", hint: "「D」から始まります。" },
+            { q: "フランス革命以前、ブルゴーニュの畑を主に所有していた組織は？", options: ["王室", "教会（修道院）", "農民", "商人"], correct: 1, explanation: "シトー派やベネディクト派の修道士たちが、何世紀にもわたり「クリマ（区画）」ごとのテロワールの違いを発見し、記録しました。", hint: "祈りと労働をモットーとする宗教組織です。" },
+            { q: "1855年のメドック格付けが行われたきっかけとなった万国博覧会の開催地は？", options: ["ロンドン", "パリ", "ウィーン", "ニューヨーク"], correct: 1, explanation: "ナポレオン3世の命により、パリ万博に出品するボルドーワインに格付けが行われました。", hint: "フランスの首都です。" },
+            { q: "世界で初めて貴腐ワインの価値が認められたとされる国は？", options: ["フランス", "ハンガリー", "ドイツ", "イタリア"], correct: 1, explanation: "ハンガリーのトカイ地方では、17世紀にはすでに貴腐ワインの製法が確立されていました。", hint: "トカイワインの産地です。" },
+            { q: "ワインをコルクで栓をする技術が普及し始めたのはいつ頃？", options: ["古代ローマ時代", "中世", "17世紀頃", "19世紀"], correct: 2, explanation: "ガラス瓶の強度が上がり、コルク栓が普及したことで、ワインの長期熟成と輸送が可能になりました。", hint: "ドン・ペリニヨンの時代と近いです。" },
+            { q: "パスツールが解明した、ワインの発酵メカニズムにおける主役は？", options: ["酵素", "酵母", "バクテリア", "カビ"], correct: 1, explanation: "ルイ・パスツールは、アルコール発酵が酵母という微生物の働きによるものであることを科学的に証明しました。", hint: "イースト菌のことです。" },
+
+            // TERROIR (20)
+            { q: "ボルドー地方のカベルネ・ソーヴィニヨン栽培に最適とされる、排水性と保温性に優れた土壌は？", options: ["粘土", "石灰岩", "砂利 (Gravel)", "粘板岩"], correct: 2, explanation: "砂利（Gravel）は水はけが良く、日中の太陽熱を蓄えて夜間に放出するため、晩熟なカベルネ・ソーヴィニヨンの完熟を助けます。", hint: "小石が多く混ざった土壌です。" },
+            { q: "ドイツのモーゼル地方に見られ、リースリングにミネラル感を与える土壌は？", options: ["花崗岩", "粘板岩 (Slate)", "砂", "火山性土壌"], correct: 1, explanation: "急斜面の粘板岩（Slate/Schist）は太陽熱を蓄え、寒冷なモーゼルでもブドウを成熟させると同時に、鋭いミネラルを与えます。", hint: "屋根瓦や書道用の硯（すずり）にも使われる黒っぽい石です。" },
+            { q: "保水性が高く冷たい性質を持ち、メルローの栽培に適した土壌は？", options: ["粘土 (Clay)", "砂利", "砂", "石灰岩"], correct: 0, explanation: "粘土（Clay）は水分を保持し温度が上がりにくいため、早熟なメルローが過熟するのを防ぎ、ゆっくりと成熟させます。", hint: "陶芸やレンガの材料になる土です。" },
+            { q: "フィロキセラが活動できず、接ぎ木なしで自根栽培が可能な土壌は？", options: ["粘土", "砂 (Sand)", "花崗岩", "泥灰岩"], correct: 1, explanation: "砂地（Sand）の粒子構造ではフィロキセラが移動して根に到達できないため、接ぎ木なし（自根）での栽培が可能です。", hint: "ビーチのようなサラサラした土壌です。" },
+            { q: "ブルゴーニュ地方のコート・ドールに見られる、ピノ・ノワールに最適な粘土と石灰岩の混合土壌は？", options: ["花崗岩", "砂利", "泥灰岩 (Marl)", "火山性土壌"], correct: 2, explanation: "泥灰岩（Marl）は粘土と石灰岩が混ざり合った土壌で、ピノ・ノワールに力強さと複雑味を与えます。", hint: "粘土（泥）と石灰（灰）が混ざった名前です。" },
+            { q: "シャンパーニュ地方の特徴である、高い酸とエレガンスをもたらすアルカリ性土壌は？", options: ["石灰岩 (Limestone)", "粘土", "花崗岩", "砂"], correct: 0, explanation: "かつて海だった場所に由来する石灰岩（特に白亜質・チョーク）は、水分調整能力に優れ、ブドウに高い酸とフィネスを与えます。", hint: "白くて脆い、アルカリ性の岩石です。" },
+            { q: "イタリア・シチリア島のエトナ山周辺に見られる、ミネラルとスモーキーさを与える土壌は？", options: ["石灰岩", "火山性土壌 (Volcanic)", "粘土", "花崗岩"], correct: 1, explanation: "火山性土壌は多孔質で水はけが良く、豊富なミネラル分を含み、ワインに独特の風味を与えます。", hint: "山が噴火してできた土壌です。" },
+            { q: "北ローヌ地方（コート・ロティなど）の急斜面を構成する、シラーに適した土壌は？", options: ["花崗岩 (Granite)", "粘土", "砂利", "石灰岩"], correct: 0, explanation: "花崗岩土壌は酸性で水はけが良く、シラーにしっかりとした骨格とアロマを与えます。", hint: "墓石や建築材にも使われる硬い石です。" },
+            { q: "スペインのプリオラート地方に見られる、スレート（粘板岩）の一種である独特な土壌名は？", options: ["リコレリャ (Llicorella)", "ガレストロ", "キンメリジャン", "アルベリ"], correct: 0, explanation: "リコレリャは黒色粘板岩と石英が混ざった土壌で、プリオラートのワインに強烈なミネラルと凝縮感を与えます。", hint: "「L」から始まる独特な名前です。" },
+            { q: "シャブリ地区の特徴的な土壌で、小さな牡蠣の化石を含む石灰質土壌の名前は？", options: ["キンメリジャン", "ポートランディアン", "ガレストロ", "テラロッサ"], correct: 0, explanation: "キンメリジャン土壌は、ジュラ紀の牡蠣の化石を含み、シャブリ特有のヨード香やミネラル感の源となります。", hint: "「K」から始まる地層の名前です。" },
+            { q: "オーストラリアのクナワラ地区に見られる、鉄分を多く含む赤色の土壌は？", options: ["テラロッサ", "ローム", "レス", "シルト"], correct: 0, explanation: "テラロッサ（赤い土）は石灰岩の上に堆積した赤土で、最高級のカベルネ・ソーヴィニヨンを生み出します。", hint: "イタリア語で「赤い土」という意味です。" },
+            { q: "一般的に、標高が高くなると気温はどうなるか？", options: ["上がる", "下がる", "変わらない", "湿度による"], correct: 1, explanation: "一般的に標高が100m上がると気温は約0.6℃下がります。これにより冷涼な環境を作り出し、酸を保持することができます。", hint: "山の上は寒いです。" },
+            { q: "大きな川や湖の近くにある畑のメリットは？", options: ["気温の極端な変化を和らげる", "土壌を酸性にする", "日照時間を短くする", "風を遮る"], correct: 0, explanation: "水域は温度変化を緩やかにする効果（緩和効果）があり、霜の被害を防いだり、成熟期間を延ばしたりします。", hint: "水は熱しにくく冷めにくい性質があります。" },
+            { q: "「大陸性気候」の特徴として正しいものは？", options: ["寒暖差が激しい", "年間を通して温暖", "湿度が高い", "降水量が極端に多い"], correct: 0, explanation: "大陸性気候は海から離れているため、夏は暑く冬は寒い、昼夜の寒暖差が大きいのが特徴です。", hint: "内陸部の気候です。" },
+            { q: "「地中海性気候」の特徴として正しいものは？", options: ["夏は乾燥し冬は温暖", "年間を通して雨が多い", "夏は涼しい", "冬に雪が多い"], correct: 0, explanation: "地中海性気候は、夏に雨が少なく乾燥し、日照時間が長いのが特徴で、ブドウ栽培に非常に適しています。", hint: "オリーブや柑橘類も育つ気候です。" },
+            { q: "北半球において、一般的に最も日照条件が良い斜面の向きは？", options: ["北向き", "南向き", "東向き", "西向き"], correct: 1, explanation: "北半球では南向き斜面が最も長く太陽の光を受け取ることができ、ブドウの成熟を促進します。", hint: "太陽はお昼にどの方向にありますか？" },
+            { q: "「ミクロクリマ」とは何を指す言葉か？", options: ["広域の気候", "特定のごく狭い範囲（株周辺など）の気象条件", "土壌の微生物", "降水量の平均"], correct: 1, explanation: "ミクロクリマ（微気候）は、ブドウの樹冠や房の周りなど、ごく局所的な気象条件を指します。", hint: "ミクロ（Micro）は「微小」という意味です。" },
+            { q: "ブドウの樹が水分ストレス（適度な水不足）を感じるとどうなるか？", options: ["枯れる", "枝葉の成長を止め果実の成熟にエネルギーを使う", "根が短くなる", "種を作らなくなる"], correct: 1, explanation: "適度な水分ストレスは、樹に生命の危機を感じさせ、子孫（種子＝果実）を残すことにエネルギーを集中させるため、品質向上につながります。", hint: "生存本能が働きます。" },
+            { q: "石灰岩土壌がワインに与える影響として一般的に言われる特徴は？", options: ["高い酸とエレガンス", "重厚なボディと高いアルコール", "ジャムのような甘み", "土っぽい香り"], correct: 0, explanation: "石灰岩はカルシウムを含み、pHが高めであることから、ブドウの酸度を保持しやすく、エレガントなワインになりやすいと言われます。", hint: "シャンパーニュやシャブリの特徴です。" },
+            { q: "風によって運ばれた細かいシルト質の土壌で、グリューナー・フェルトリーナーに適した「Loess (黄土)」はどこの産地で有名？", options: ["オーストリア (Niederösterreich)", "スペイン (Rioja)", "イタリア (Tuscany)", "チリ (Maipo)"], correct: 0, explanation: "Loess（黄土/レス）はオーストリアのニーダーエスターライヒ州などで見られ、保水性が高く、スパイシーでクリーミーな白ワインを生みます。", hint: "音楽の都ウィーンがある国です。" },
+
+            // VITICULTURE (15)
+            { q: "ブドウの光合成によって生成される物質であり、アルコールの原料となるものは？", options: ["タンニン", "酸", "糖分 (グルコース)", "ミネラル"], correct: 2, explanation: "光合成により生成された糖分（C₆H₁₂O₆）が、発酵過程で酵母によって分解され、エチルアルコールと二酸化炭素になります。", hint: "果実が熟すと甘くなる理由です。" },
+            { q: "光合成において、葉緑素が吸収するエネルギー源は？", options: ["熱", "水", "光エネルギー", "酸素"], correct: 2, explanation: "植物は葉緑素（クロロフィル）を通じて太陽からの光エネルギーを吸収し、それを化学エネルギーに変換します。", hint: "「光」合成という名前の通りです。" },
+            { q: "ブドウが成熟するにつれて減少していく成分は？", options: ["糖分", "酸", "色素", "pH"], correct: 1, explanation: "ブドウが熟すと糖分は増えますが、逆に酸（リンゴ酸など）は呼吸によって消費され減少していきます。", hint: "未熟な果実は酸っぱいですが、熟すとどうなりますか？" },
+            { q: "ブドウの色付き始め（成熟の開始）を指すフランス語は？", options: ["ヴェレゾン (Véraison)", "フロレゾン (Floraison)", "ヌエゾン (Nouaison)", "デブルマン (Débourrement)"], correct: 0, explanation: "ヴェレゾン期に黒ブドウは赤黒く、白ブドウは透き通った黄色に変化し、糖分の上昇と酸の減少が始まります。", hint: "「V」から始まる言葉です。" },
+            { q: "開花（Floraison）の時期に天候が悪く、結実不良が起こる現象を何と呼ぶ？", options: ["クーリュール (Coulure)", "ミラーランダージュ", "フィロキセラ", "クロロシス"], correct: 0, explanation: "クーリュール（花ぶるい）は、受粉がうまくいかずに果粒がつかない現象で、収穫量が減少します。", hint: "「花ぶるい」とも呼ばれます。" },
+            { q: "結実した果粒の大きさが不揃いになる現象は？", options: ["ミラーランダージュ (Millerandage)", "クーリュール", "ヴェレゾン", "ヴァンダンジュ"], correct: 0, explanation: "ミラーランダージュは、受粉不良などが原因で、正常な粒と無核の小粒が混在する状態です。", hint: "「M」から始まる言葉です。" },
+            { q: "ブドウの樹の仕立て方で、針金を使わず自立させる伝統的な方法は？", options: ["ゴブレ式 (Gobelet)", "ギュイヨ式", "コルドン式", "棚仕立て"], correct: 0, explanation: "ゴブレ式は南仏やスペインなど乾燥地帯で多く見られる、株のような形状の仕立て方です。", hint: "「杯（Goblet）」のような形に見えることから名付けられました。" },
+            { q: "一本の長梢を残す、世界中で最も一般的な垣根仕立ての方法は？", options: ["ギュイヨ・サンプル", "コルドン・ロワイヤ", "ゴブレ", "ペルゴラ"], correct: 0, explanation: "ギュイヨ・サンプル（シングル・ギヨ）は、一本の長い枝と短い予備枝を残す剪定方法です。", hint: "考案者の名前がついた「G」から始まる仕立てです。" },
+            { q: "貴腐ワインの元となる菌（カビ）の名前は？", options: ["ボトリティス・シネレア", "サッカロマイセス", "オイディウム", "ペロノスポラ"], correct: 0, explanation: "ボトリティス・シネレア菌が完熟したブドウに付着し、適度な湿度の後乾燥することで、水分が蒸発し糖分が凝縮されます。", hint: "「B」から始まる菌です。灰色カビ病の原因でもあります。" },
+            { q: "ブドウの生育サイクルで、冬の間、樹はどうなっている？", options: ["休眠している", "根を伸ばしている", "光合成している", "花芽を作っている"], correct: 0, explanation: "冬の間、ブドウの樹は樹液の流動を止め、休眠状態に入り、春の萌芽に備えてエネルギーを蓄えます。", hint: "冬眠と同じような状態です。" },
+            { q: "有機栽培の一種で、天体の運行やプレパラシオン（調合剤）を用いる農法は？", options: ["ビオディナミ (Biodynamie)", "リュット・レゾネ", "サステイナブル", "有機JAS"], correct: 0, explanation: "ルドルフ・シュタイナーが提唱した農法で、牛の角に詰めた堆肥などを使い、宇宙のリズムに合わせて栽培を行います。", hint: "バイオダイナミック農法とも呼ばれます。" },
+            { q: "「テロワール」に含まれない要素は？", options: ["醸造家の好み", "土壌", "気候", "地形"], correct: 0, explanation: "テロワールは「土地（Terroir）」に由来する自然環境の総称であり、人為的な好みは含まれません（人の営みを含む場合もありますが、好みは別です）。", hint: "自然環境ではないものです。" },
+            { q: "ブドウの葉が黄色くなり、光合成能力が落ちる生理障害「クロロシス」の主な原因は？", options: ["鉄分欠乏", "水分過多", "日照不足", "窒素過多"], correct: 0, explanation: "石灰質土壌などで鉄分が吸収されにくくなると、葉緑素が作れなくなり葉が白化（クロロシス）します。", hint: "血が足りない貧血のような状態です。" },
+            { q: "ブドウの収穫量を制限する「グリーン・ハーベスト（ヴァンダンジュ・ヴェルト）」とは？", options: ["未熟な房を間引くこと", "葉を間引くこと", "雑草を刈ること", "機械で収穫すること"], correct: 0, explanation: "ヴェレゾン前に余分な房を切り落とすことで、残った房に養分を集中させ、品質を高める作業です。", hint: "まだ青い（Green）房を収穫してしまうことです。" },
+            { q: "ヴィティス・ヴィニフェラ種（欧州種）の原産地とされる地域は？", options: ["コーカサス地方〜中東", "北アメリカ", "東アジア", "南アフリカ"], correct: 0, explanation: "現在のジョージアやトルコ周辺が、ワイン用ブドウの起源とされています。", hint: "ワイン発祥の地と同じエリアです。" },
+
+            // ENOLOGY (25)
+            { q: "アルコール発酵を行う微生物（酵母）の学名は？", options: ["Saccharomyces cerevisiae", "Oenococcus oeni", "Botrytis cinerea", "Acetobacter"], correct: 0, explanation: "サッカロマイセス・セレビシエは、ワインだけでなくパンやビールの発酵にも使われる代表的な酵母です。", hint: "「S」から始まる、糖を食べる菌です。" },
+            { q: "白ワインの醸造において、発酵温度を低く（12〜20℃）保つ主な理由は？", options: ["アルコール度数を高めるため", "タンニンの抽出を促進するため", "繊細な果実のアロマ（エステル）が揮発するのを防ぐため", "乳酸菌の活動を活発にするため"], correct: 2, explanation: "低温発酵させることで、果実由来のフレッシュな香りや発酵で生まれるエステル香が熱で飛んでしまうのを防ぎます。", hint: "温度が高いと、香りの成分はどうなってしまうでしょうか？" },
+            { q: "赤ワインの発酵中、液面に浮き上がった果皮の層（Cap）を棒で突き崩す作業を何と呼ぶ？", options: ["ピジャージュ (Pigeage)", "ルモンタージュ (Remontage)", "スーティラージュ (Soutirage)", "コラージュ (Collage)"], correct: 0, explanation: "ピジャージュは物理的に果皮を液体の中に押し込む作業で、色素やタンニンの抽出効率が高い手法です。", hint: "足や棒で「突き」入れる作業です。" },
+            { q: "「マロラクティック発酵 (MLF)」の化学的な主な役割は？", options: ["糖分をアルコールに変える", "鋭いリンゴ酸をまろやかな乳酸に変える", "酸化を防ぐ", "タンニンを重合させる"], correct: 1, explanation: "乳酸菌の働きで、刺激の強いリンゴ酸が柔らかな乳酸に変わることで、ワインの酸味が穏やかになり、風味に複雑さが増します。", hint: "Malic Acid（リンゴ酸）をLactic Acid（乳酸）に変える発酵です。" },
+            { q: "木樽熟成の重要な効果の一つである、微量の酸素を取り込みタンニンを柔らかくする作用を何と呼ぶ？", options: ["酸化 (Oxidation)", "還元 (Reduction)", "マイクロ・オキシジェネーション", "蒸留 (Distillation)"], correct: 2, explanation: "木の気孔を通して極微量の酸素が供給されることで、タンニンや色素の重合（ポリメリゼーション）が進み、ワインがまろやかになります。", hint: "微量（Micro）の酸素（Oxygen）供給です。" },
+            { q: "ロゼワインの製法で、赤ワインの醸造初期に果汁を一部引き抜く手法は？", options: ["直接圧搾法", "セニエ法 (Saignée)", "混醸法", "アッサンブラージュ"], correct: 1, explanation: "セニエ（Saignée）は「血抜き」を意味し、赤ワインの凝縮度を高める副産物としてロゼワインが造られる手法です。", hint: "フランス語で「出血」や「血抜き」を意味する言葉です。" },
+            { q: "シャンパーニュの伝統的製法（Méthode Traditionnelle）において、炭酸ガスを発生させるための二次発酵はどこで行われる？", options: ["ステンレスタンク", "木樽", "瓶内", "コンクリートタンク"], correct: 2, explanation: "トラディショナル方式では、瓶の中に糖分と酵母を加えて密閉し、逃げ場のない炭酸ガスをワインに溶け込ませます。", hint: "一本一本の容器の中で行われます。" },
+            { q: "イタリアのプロセッコなどで採用される、大きな密閉タンクで二次発酵を行うスパークリングワインの製法は？", options: ["シャルマ方式 (Charmat)", "トラディショナル方式", "トランスファー方式", "アンセストラル方式"], correct: 0, explanation: "シャルマ方式（タンク内二次発酵）は、ブドウ本来のフレッシュでフルーティーな香りを残すのに適した製法です。", hint: "考案者の名前がついた「C」から始まる製法です。" },
+            { q: "発酵途中のワインを瓶詰めし、残りの糖分で泡を作る「ペット・ナット」などの製法は？", options: ["アンセストラル方式 (Ancestrale)", "シャルマ方式", "トラディショナル方式", "炭酸ガス注入法"], correct: 0, explanation: "アンセストラル（田舎）方式は、最も原始的なスパークリングワインの製法で、澱引きしないため濁りがあることが多いです。", hint: "「先祖代々の」という意味の言葉です。" },
+            { q: "瓶内二次発酵の後、瓶口に集めた澱を凍らせて取り除く作業を何と呼ぶ？", options: ["デゴルジュマン (Dégorgement)", "ルミュアージュ", "ティラージュ", "ドサージュ"], correct: 0, explanation: "デゴルジュマン（澱抜き）は、瓶内熟成を終えたスパークリングワインから澱を取り除き、クリアにする工程です。", hint: "「喉（Gorge）」から取り出すという意味です。" },
+            { q: "シャンパーニュの仕上げに行われる、目減りした分を補い糖分調整をする作業は？", options: ["ドサージュ (Dosage)", "デゴルジュマン", "ルミュアージュ", "ティラージュ"], correct: 0, explanation: "ドサージュ（門出のリキュール添加）の量によって、ブリュット（辛口）やドゥミ・セック（半甘口）などの甘辛度が決まります。", hint: "「Dose（用量）」に関連する言葉です。" },
+            { q: "フランス・ジュラ地方の「ヴァン・ジョーヌ」において、液面に形成される酵母の膜を何と呼ぶ？", options: ["フロール (Flor)", "ヴォワル (Voile)", "リー (Lees)", "カビ (Mold)"], correct: 1, explanation: "産膜酵母の膜（ヴォワル）がワインを覆うことで、過度な酸化を防ぎながら、独特の風味をもたらします。", hint: "フランス語で「ベール（覆い）」を意味します。" },
+            { q: "ポルトガルのマデイラワインにおける最大の特徴である「加熱熟成」の工程を何と呼ぶ？", options: ["エストゥファ (Estufa)", "ソレラ", "ミュタージュ", "バトナージュ"], correct: 0, explanation: "マデイラは意図的に加熱（エストゥファまたはカンテイロ）されることで、酸化した独特の風味と、半永久的な保存性を獲得します。", hint: "「ストーブ」に近い言葉です。" },
+            { q: "発酵中にブランデーを添加して造られる、ポルトガルの代表的な甘口酒精強化ワインは？", options: ["ポート (Port)", "シェリー", "マデイラ", "マルサラ"], correct: 0, explanation: "ポートワインは発酵途中で酒精強化（ミュタージュ）を行うため、ブドウの糖分が残り甘口になります。", hint: "国名に似た名前のワインです。" },
+            { q: "「Vin Doux Naturel (VDN)」とはどのようなワイン？", options: ["天然の甘みを持つ酒精強化ワイン", "補糖した甘口ワイン", "貴腐ワイン", "遅摘みワイン"], correct: 0, explanation: "VDNは、発酵途中にアルコールを添加して発酵を止め、ブドウ本来の天然の甘みを残したフランスの酒精強化ワインです。", hint: "直訳すると「天然の甘いワイン」です。" },
+            { q: "シェリー（スペイン）で行われる、古いワインに新しいワインを継ぎ足しながら熟成させるシステムは？", options: ["ソレラ・システム", "樽熟成", "瓶内熟成", "シュール・リー"], correct: 0, explanation: "ソレラ・システムにより、異なるヴィンテージがブレンドされ、何十年にもわたって品質とスタイルが均一化されます。", hint: "地面（Suelo）に近い樽から抜き取ることから名付けられました。" },
+            { q: "白ワインの醸造で、発酵後に澱（おり）と一緒にワインを寝かせる技法は？", options: ["シュール・リー (Sur Lie)", "バトナージュ", "デゴルジュマン", "ルモンタージュ"], correct: 0, explanation: "シュール・リー（澱の上）を行うことで、アミノ酸などの旨味がワインに溶け出し、厚みのある味わいになります。", hint: "フランス語で「澱の上」という意味です。" },
+            { q: "樽熟成において、樽の内側を焼く処理を何と呼ぶ？", options: ["トースト (Toasting)", "スモーク", "チャー", "ロースト"], correct: 0, explanation: "トーストの強弱（ライト、ミディアム、ヘビー）によって、ワインに移る香り（ヴァニラ、スパイス、コーヒーなど）が変化します。", hint: "パンを焼くのと同じ言葉です。" },
+            { q: "ワインの清澄化のために加えられる、卵白などの物質を何と呼ぶ？", options: ["コラージュ (Collage)", "ドサージュ", "ティラージュ", "アッサンブラージュ"], correct: 0, explanation: "コラージュ（清澄剤）は、ワイン中の浮遊物（タンパク質やタンニン）を吸着して沈殿させ、透明にするために使われます。", hint: "美術用語の「コラージュ（糊付け）」と同じ語源です。" },
+            { q: "亜硫酸（SO2）の主な役割として間違っているものは？", options: ["発酵の促進", "酸化防止", "殺菌・抗菌", "酵素の働きの抑制"], correct: 0, explanation: "SO2は酵母の活動を抑制するため、発酵を促進するどころか、添加しすぎると発酵を止めてしまいます。", hint: "SO2は「守る」ためのものです。" },
+            { q: "赤ワインの色素成分の総称は？", options: ["アントシアニン", "タンニン", "フラボノイド", "レスベラトロール"], correct: 0, explanation: "アントシアニンはポリフェノールの一種で、赤ワインの赤い色のもととなる色素です。", hint: "ブルーベリーなどにも含まれる成分です。" },
+            { q: "「スキンコンタクト」は主にどのワインで行われる技術か？", options: ["白ワイン", "赤ワイン", "ロゼワイン", "スパークリングワイン"], correct: 0, explanation: "白ブドウの果皮を短時間果汁に漬け込むことで、果皮に含まれる香り成分を抽出する技術です。", hint: "本来は果皮を使わないワインで行います。" },
+            { q: "「マセラシオン・カルボニック」法を用いて造られる代表的なワインは？", options: ["ボジョレー・ヌーヴォー", "シャブリ", "バローロ", "リオハ"], correct: 0, explanation: "炭酸ガス充満下でブドウを房ごと発酵させることで、フレッシュでフルーティー、キャンディのような香りのワインになります。", hint: "11月の解禁日で有名なワインです。" },
+            { q: "ワインの「ボディ」に寄与する主なアルコール成分以外の要素は？", options: ["グリセロール", "酸", "亜硫酸", "水"], correct: 0, explanation: "グリセロールは発酵の副産物で、無色無臭ですが粘性があり、ワインに「厚み」や「甘み」を感じさせます。", hint: "粘り気のある成分です。" },
+            { q: "赤ワインの発酵温度（20〜32℃）が白ワインより高い主な理由は？", options: ["色素とタンニンの抽出のため", "香りを守るため", "酸を残すため", "酵母を殺菌するため"], correct: 0, explanation: "色素やタンニンは温度が高い方がよく溶け出すため、赤ワインは比較的高温で発酵させます。", hint: "赤ワインに必要な「色」と「渋み」のためです。" },
+            { q: "樽の中で沈殿した澱を棒で撹拌する作業を何と呼ぶ？", options: ["バトナージュ (Bâtonnage)", "ピジャージュ", "ルモンタージュ", "デレスタージュ"], correct: 0, explanation: "バトナージュを行うことで、澱の成分がワインに溶け込み、味わいにリッチさとふくよかさが加わります。", hint: "「バトン（棒）」を使う作業です。" },
+            { q: "瓶詰め前のワインを冷却し、酒石酸の結晶を析出させて取り除く処理は？", options: ["冷却安定化 (Cold Stabilization)", "低温発酵", "マセラシオン", "スキンコンタクト"], correct: 0, explanation: "消費者の手元で結晶（酒石）が出ないよう、あらかじめ低温にして結晶化させ除去する処理です。", hint: "冷やして安定させることです。" },
+            { q: "「オレンジワイン」とはどのように造られるワインか？", options: ["白ブドウを赤ワインのように果皮ごと発酵させる", "オレンジを発酵させる", "ロゼワインにオレンジの香りを付ける", "赤ブドウの皮をむいて発酵させる"], correct: 0, explanation: "白ブドウを果皮や種と一緒に発酵（スキンコンタクト）させることで、オレンジ色や琥珀色になり、タンニンと複雑味を持つワインになります。", hint: "白ブドウを使いますが、白ワインの造り方ではありません。" },
+
+            // GRAPE VARIETIES (20)
+            { q: "「カメレオン」と呼ばれ、栽培環境や醸造法によって味わいが大きく変わる白ブドウ品種は？", options: ["Riesling", "Sauvignon Blanc", "Chardonnay", "Viognier"], correct: 2, explanation: "シャルドネはブドウ自体の個性がニュートラルなため、冷涼・温暖な気候や、樽熟成の有無などの影響を鏡のように映し出します。", hint: "ブルゴーニュ白ワインの主要品種です。" },
+            { q: "ニュージーランド産が有名で、ハーブやパッションフルーツ、時に「猫のおしっこ」と表現される香りを持つ品種は？", options: ["Chardonnay", "Sauvignon Blanc", "Chenin Blanc", "Pinot Gris"], correct: 1, explanation: "ソーヴィニヨン・ブランの特徴的な香りは、チオール系化合物やメトキシピラジンに由来し、ハーブや柑橘の鋭いアロマを持ちます。", hint: "フランスのロワール地方やボルドーでも重要です。「野生の白」という意味があります。" },
+            { q: "「ペトロール香（灯油のような香り）」が熟成の特徴とされる、ドイツを代表する高貴な白ブドウは？", options: ["Riesling", "Gewürztraminer", "Müller-Thurgau", "Silvaner"], correct: 0, explanation: "リースリングは熟成するとTDNという成分により、独特のオイル香（ペトロール香）を放ちます。高い酸と果実味が特徴です。", hint: "ドイツワインといえばこの品種です。" },
+            { q: "ライチやバラの強烈に華やかな香りを持ち、酸味が低いアルザス地方の白ブドウは？", options: ["Viognier", "Muscat", "Gewürztraminer", "Pinot Gris"], correct: 2, explanation: "ゲヴュルツトラミネールは「スパイス（Gewürz）」の名を持つ通り、エキゾチックでスパイシーな香りが特徴です。", hint: "名前が長く、「スパイス」という意味を含みます。" },
+            { q: "「The Heartbreak Grape」と呼ばれ、極めて薄い色調と高い酸、腐葉土の香りを持つブルゴーニュの赤品種は？", options: ["Cabernet Sauvignon", "Syrah", "Pinot Noir", "Gamay"], correct: 2, explanation: "ピノ・ノワールは栽培と醸造が非常に難しいため「傷心（Heartbreak）のブドウ」と呼ばれますが、成功すれば比類なき官能的なワインになります。", hint: "ロマネ・コンティに使われる品種です。" },
+            { q: "黒胡椒（スパイス）の香りが最大の特徴で、フランス・ローヌ地方やオーストラリアで有名な赤品種は？", options: ["Merlot", "Grenache", "Syrah / Shiraz", "Cabernet Franc"], correct: 2, explanation: "シラー（シラーズ）はロタンドンという成分を含み、明確な黒胡椒のスパイシーなアロマを持ちます。", hint: "フランスではエレガント、オーストラリアではパワフルなスタイルになります。" },
+            { q: "イタリア・ピエモンテ州の「バローロ」を生む、強烈なタンニンと酸、タールやバラの香りを持つ品種は？", options: ["Sangiovese", "Nebbiolo", "Barbera", "Montepulciano"], correct: 1, explanation: "ネッビオーロは「霧（Nebbia）」に由来する名前で、色は薄いですが非常に強い渋みと酸を持ち、長期熟成に向きます。", hint: "名前は「霧」という意味から来ています。" },
+            { q: "カベルネ・ソーヴィニヨンの親品種であり、鉛筆の芯やピーマンの香りを持つ品種は？", options: ["Cabernet Franc", "Merlot", "Malbec", "Petit Verdot"], correct: 0, explanation: "カベルネ・フランはカベルネ・ソーヴィニヨンの父親にあたり、より冷涼な気候を好み、香り高く軽やかなスタイルになります。", hint: "ボルドー右岸やロワール地方で重要です。" },
+            { q: "南アフリカを代表する白ブドウ品種で、現地では「スティーン」とも呼ばれるのは？", options: ["Chenin Blanc", "Sauvignon Blanc", "Chardonnay", "Semillon"], correct: 0, explanation: "シュナン・ブランはロワール原産ですが、南アフリカで最も多く栽培され、辛口から甘口まで多様なスタイルが造られます。", hint: "ロワール地方の主要品種でもあります。" },
+            { q: "オーストリアを代表する白品種で、白胡椒の香りが特徴なのは？", options: ["Grüner Veltliner", "Riesling", "Müller-Thurgau", "Silvaner"], correct: 0, explanation: "グリューナー・フェルトリーナーはオーストリアの土着品種で、スパイシーな風味と和食にも合う万能性を持ちます。", hint: "名前がドイツ語っぽいです。" },
+            { q: "スペインのリオハ地方の主要品種で、アメリカンオーク樽での熟成と相性が良いのは？", options: ["Tempranillo", "Garnacha", "Monastrell", "Mencia"], correct: 0, explanation: "テンプラニーリョは「早熟（Temprano）」に由来し、苺や革、タバコの香りを持つ長期熟成向きの品種です。", hint: "スペインで最も高貴な黒ブドウです。" },
+            { q: "トスカーナ州のキャンティ・クラシコの主原料となる、酸とタンニンが豊富な品種は？", options: ["Sangiovese", "Nebbiolo", "Barbera", "Aglianico"], correct: 0, explanation: "サンジョヴェーゼは「ジュピターの血」という意味で、トマトソースの料理と抜群の相性を見せます。", hint: "イタリア全土で栽培される最も有名な品種です。" },
+            { q: "コンドリュー（北ローヌ）で造られる、アプリコットや白桃の芳醇な香りを持つ白品種は？", options: ["Viognier", "Marsanne", "Roussanne", "Grenache Blanc"], correct: 0, explanation: "ヴィオニエは非常にアロマティックで、酸は低め、オイリーな質感を持つ個性的な白ワインを生みます。", hint: "「V」から始まります。" },
+            { q: "ボルドー右岸（ポムロールなど）で主役となり、プラムの香りと滑らかな口当たりが特徴の品種は？", options: ["Merlot", "Cabernet Sauvignon", "Cabernet Franc", "Malbec"], correct: 0, explanation: "メルローはカベルネより早熟で、タンニンが柔らかく、ふくよかな「ベルベット」のようなワインになります。", hint: "カベルネ・ソーヴィニヨンのパートナーです。" },
+            { q: "南仏やスペインで栽培され、アルコール度数が高く、イチゴジャムの香りを持つ品種は？", options: ["Grenache", "Syrah", "Mourvedre", "Cinsault"], correct: 0, explanation: "グルナッシュ（スペインではガルナッチャ）は暑さに強く、糖度が上がりやすいため、豊満で温かみのあるワインになります。", hint: "シャトーヌフ・デュ・パプの主要品種です。" },
+            { q: "ソーテルヌの貴腐ワインの主原料となり、蜂蜜や蜜蝋の香りを持つ白品種は？", options: ["Sémillon", "Sauvignon Blanc", "Muscadelle", "Chardonnay"], correct: 0, explanation: "セミヨンは貴腐菌が付きやすく、酸味が穏やかでオイリーなため、長期熟成可能な甘口ワインに適しています。", hint: "ソーヴィニヨン・ブランとブレンドされることが多いです。" },
+            { q: "「ピノ・グリージョ」と同じ品種だが、フランス・アルザスでの呼び名は？", options: ["Pinot Gris", "Pinot Blanc", "Pinot Noir", "Pinot Meunier"], correct: 0, explanation: "ピノ・グリ（フランス）とピノ・グリージョ（イタリア）は同一品種ですが、スタイルが異なります（仏はリッチ、伊はドライ）。", hint: "「灰色」という意味のフランス語です。" },
+            { q: "マスカット・オブ・アレキサンドリアなど、「ブドウそのもの」の香りがする品種ファミリーは？", options: ["Muscat", "Riesling", "Gewürztraminer", "Torrontés"], correct: 0, explanation: "マスカット（ミュスカ）族は、テルペンという成分により、マスカット特有の華やかな香りを持ちます。", hint: "生食用としても有名です。" },
+            { q: "ボジョレー・ヌーヴォーに使われる品種は？", options: ["Gamay", "Pinot Noir", "Syrah", "Merlot"], correct: 0, explanation: "ガメイ種はフレッシュでフルーティー、タンニンが少ないワインを生み、早飲みに適しています。", hint: "ブルゴーニュ地方の南端で栽培されています。" },
+            { q: "アルゼンチンを代表する黒ブドウ品種で、元々はボルドー原産なのは？", options: ["Malbec", "Carmenere", "Tannat", "Bonarda"], correct: 0, explanation: "マルベックはフランス（カオール）では「コ」と呼ばれますが、アルゼンチンで大成功し、濃厚なワインを生んでいます。", hint: "「M」から始まります。" },
+
+            // SERVICE & GLASS (10)
+            { q: "ボルドータイプのグラスの特徴として正しいものは？", options: ["ボウルが縦長で大きい", "ボウルが丸く膨らんでいる", "細長いフルート型", "飲み口が広く浅い"], correct: 0, explanation: "縦長のボウルは、カベルネ・ソーヴィニヨンのような渋みのあるワインを空気に触れさせ、香りを立たせつつ舌の中央にワインを運びます。", hint: "タンニンの強いワイン用です。" },
+            { q: "ブルゴーニュタイプのグラスの特徴として正しいものは？", options: ["ボウルが丸く大きく膨らんでいる", "ボウルが縦長で直線的", "飲み口が反り返っている", "非常に小さい"], correct: 0, explanation: "大きなボウル（バルーン型）は、ピノ・ノワールの繊細で複雑な香りを閉じ込め、鼻腔に集めるために設計されています。", hint: "金魚鉢のような形とも言われます。" },
+            { q: "スパークリングワイン用のフルートグラスが細長い理由は？", options: ["泡立ちを美しく見せ、炭酸を抜けにくくするため", "香りを広げるため", "温度を上げるため", "量を少なくするため"], correct: 0, explanation: "液面が狭いため炭酸ガスが抜けにくく、底から立ち上る泡の連なり（ペルラージュ）を長く楽しめます。", hint: "泡のためです。" },
+            { q: "グラスの「リム（Rim）」とはどの部分？", options: ["飲み口（縁）", "膨らみ", "脚", "台座"], correct: 0, explanation: "リムはワインが口に流れ込む最初の接点であり、薄いほど口当たりが良くワインの温度や質感を感じやすくなります。", hint: "唇が触れる部分です。" },
+            { q: "グラスの「ステム（Stem）」を持つ主な理由は？", options: ["手の体温をワインに伝えないため", "指紋をつけないため", "格好良く見せるため", "重さを分散するため"], correct: 0, explanation: "ボウルを持つと体温でワインが温まってしまうため、脚（ステム）を持つのがマナーとされています（テイスティング時は特に）。", hint: "温度管理のためです。" },
+            { q: "若い赤ワインの渋みを和らげ、香りを開かせるために行う、ワインを別の容器に移す作業は？", options: ["デキャンタージュ (Décantage)", "バトナージュ", "ルモンタージュ", "アッサンブラージュ"], correct: 0, explanation: "デキャンタージュによってワインを急速に空気に触れさせ（エアレーション）、閉じていた香りを開かせたりタンニンをまろやかにしたりします。", hint: "「デキャンタ」を使います。" },
+            { q: "ヴィンテージワインの瓶底に溜まった澱（おり）を取り除くために行う作業も何と呼ぶ？", options: ["デキャンタージュ", "フィルタリング", "コラージュ", "ラッキング"], correct: 0, explanation: "古酒の場合は「澱引き」を目的として、静かにデキャンタに移し替えます（この場合はエアレーションはあまり目的としません）。", hint: "若いワインのエアレーションと同じ用語です。" },
+            { q: "ワインのテイスティングコメントで「脚（Legs）」や「涙（Tears）」と呼ばれる現象が示すものは？", options: ["アルコール度数や糖度（粘性）", "酸味の強さ", "熟成期間", "タンニンの量"], correct: 0, explanation: "グラスの内壁を垂れ落ちる液滴は、アルコール度数が高いほど、または糖分が多いほど、表面張力の影響（マランゴニ効果）で顕著になります。", hint: "グラスを回した後に内側に見えるものです。" },
+            { q: "白ワインの提供温度として、一般的にコクのある上質なもの（ブルゴーニュ白など）の適温は？", options: ["10〜13℃", "4〜6℃", "16〜18℃", "20℃以上"], correct: 0, explanation: "冷やしすぎると香りが閉じてしまうため、上質な白ワインは少し高めの温度（セラー温度程度）で飲むのが理想です。", hint: "キンキンに冷やすより少し高めです。" },
+            { q: "赤ワイン（特にボルドーやカベルネ）の一般的な適温とされる「室温」とは、現代の室温ではなく何度くらいか？", options: ["16〜18℃", "22〜25℃", "10〜12℃", "5〜8℃"], correct: 0, explanation: "かつてのヨーロッパの石造りの部屋の温度を指し、現代のエアコンの効いた部屋（20℃以上）よりは少し低めです。", hint: "少しひんやり感じる程度です。" }
+        ];
+
+        let currentQIndex = 0;
+        let score = 0;
+        let shuffledQuestions = [];
+
+        // Fisher-Yates Shuffle
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function startGame() {
+            score = 0;
+            currentQIndex = 0;
+            // Shuffle ALL questions and pick 25
+            const allShuffled = shuffleArray([...quizDatabase]);
+            shuffledQuestions = allShuffled.slice(0, 25);
+
+            document.getElementById('game-start-screen').style.display = 'none';
+            document.getElementById('game-result-screen').style.display = 'none';
+            document.getElementById('game-play-screen').style.display = 'block';
+            
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if (currentQIndex >= shuffledQuestions.length) {
+                endGame();
+                return;
+            }
+            const q = shuffledQuestions[currentQIndex];
+            document.getElementById('q-current').innerText = currentQIndex + 1;
+            document.getElementById('q-score').innerText = score;
+            
+            // Display Text Question
+            document.getElementById('question-text').innerText = q.q;
+
+            const btnContainer = document.getElementById('answer-buttons');
+            btnContainer.innerHTML = '';
+            
+            // Prepare options with tracking of the correct one
+            // We need to shuffle options but know which one is correct
+            // q.correct is the index in q.options
+            
+            let optionObjects = q.options.map((opt, index) => {
+                return { text: opt, isCorrect: index === q.correct };
+            });
+            
+            // Shuffle the options
+            optionObjects = shuffleArray(optionObjects);
+
+            // Generate buttons
+            optionObjects.forEach((optObj) => {
+                const btn = document.createElement('button');
+                btn.className = 'game-btn';
+                btn.innerText = optObj.text;
+                // Pass the correct answer text for display in case of wrong answer
+                btn.onclick = () => checkAnswer(optObj.isCorrect, q.options[q.correct]);
+                btnContainer.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(isCorrect, correctText) {
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackText = document.getElementById('feedback-text');
+            const q = shuffledQuestions[currentQIndex];
+
+            if (isCorrect) {
+                score++;
+                feedbackTitle.innerText = "正解 (Correct)";
+                feedbackTitle.style.color = "#4CAF50";
+                feedbackText.innerHTML = `<div class="text-sans" style="text-align:center; font-weight:bold; margin-bottom:10px;">Excellent!</div><div class="text-sans" style="text-align:left;">${q.explanation}</div>`;
+            } else {
+                feedbackTitle.innerText = "不正解 (Wrong)";
+                feedbackTitle.style.color = "#FF5252";
+                feedbackText.innerHTML = `
+                    <div class="text-sans" style="text-align:left; margin-bottom:10px;">
+                        <span class="bold">ヒント:</span> ${q.hint}
+                    </div>
+                    <div style="border-top:1px solid #eee; margin:10px 0;"></div>
+                    <div class="text-sans" style="text-align:left;">
+                        <span class="bold" style="color:#2C2C2C;">正解:</span> <span class="text-accent bold">${correctText}</span><br>
+                        <span class="bold">解説:</span> ${q.explanation}
+                    </div>
+                `;
+            }
+
+            feedbackModal.style.display = 'flex';
+        }
+
+        function nextQuestion() {
+            feedbackModal.style.display = 'none';
+            currentQIndex++;
+            loadQuestion();
+        }
+
+        function endGame() {
+            document.getElementById('game-play-screen').style.display = 'none';
+            document.getElementById('game-result-screen').style.display = 'block';
+            document.getElementById('final-score').innerText = score;
+
+            let rank = "";
+            if (score === 25) rank = "RANK: グランド・マスター・ソムリエ (完璧です、Mon Ami。あなたは天才だ)";
+            else if (score >= 20) rank = "RANK: シニア・ソムリエ (素晴らしい知識量です)";
+            else if (score >= 15) rank = "RANK: ソムリエ (合格点ですが、まだ研鑽が必要です)";
+            else rank = "RANK: アプレンティス (基礎から復習しましょう)";
+            
+            document.getElementById('rank-title').innerText = rank;
+        }
+
+        // --- UTILS: Scroll & Nav ---
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Section ID to Label Map for safer lookups
+        const sectionMap = {
+            'hero': 'Top',
+            'intro': 'Introduction',
+            'history': 'History',
+            'terroir': 'Terroir',
+            'ampelography': 'The 20 Grapes',
+            'alchemy': 'Enology',
+            'glassware': 'The Vessel',
+            'game': 'Final Exam'
+        };
+
+        // Progress Bar & Nav Active State
+        window.onscroll = function() {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById("progress-bar").style.width = scrolled + "%";
+
+            // Highlight nav dots based on scroll position
+            const sections = Object.keys(sectionMap);
+            sections.forEach(secId => {
+                const element = document.getElementById(secId);
+                const rect = element.getBoundingClientRect();
+                
+                // Active range check
+                if (rect.top >= -300 && rect.top <= 300) {
+                    document.querySelectorAll('.nav-dot').forEach(dot => dot.classList.remove('active'));
+                    
+                    const label = sectionMap[secId];
+                    const activeDot = document.querySelector(`.nav-dot[data-label="${label}"]`);
+                    if(activeDot) activeDot.classList.add('active');
+                }
+            });
+        };
+
+        // Initialize
+        filterGrapes('white'); // Load initial tab without button element (default view)
+    </script>
+</body>
+</html>
